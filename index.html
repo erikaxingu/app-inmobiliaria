@@ -3,37 +3,50 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('appinmo_tema');if(['interverso','interdata','claro'].includes(t))document.documentElement.dataset.tema=t}catch(e){}</script>
 <style>
-:root{--or:#f57c0a;--or2:#ff9a2e;--ink:#221a14;--mut:#6f6259;--line:#f0e0d0;--soft:#fff2e3;--card:#fff}
+:root{--bg1:#0a2a4d;--bg2:#020617;--card:#0d2142;--ink:#ffffff;--mut:#a9c6e8;--line:#1e3d66;--soft:#0a2a4d;--softline:#155e8a;--softink:#cdeeff;--head1:#020617;--head2:#0a2a4d;--ac:#00b4ff;--ac2:#22d3ee;--onac:#02101f;--or:#f57c0a;--or2:#ff8a00;--inputbg:#0a1b33;--shadow:rgba(0,0,0,.45);--link:#22d3ee;--h3:#ffffff}
+:root[data-tema=interdata]{--bg1:#fff6ec;--bg2:#f7f4f1;--card:#ffffff;--ink:#221a14;--mut:#6f6259;--line:#f0e0d0;--soft:#fff2e3;--softline:#ffd9ae;--softink:#6b3d10;--head1:#17110d;--head2:#2b1c10;--ac:#f57c0a;--ac2:#ff9a2e;--onac:#1d1206;--or:#f57c0a;--or2:#ff9a2e;--inputbg:#ffffff;--shadow:rgba(90,50,10,.12);--link:#b85a00;--h3:#2b1c10}
+:root[data-tema=claro]{--bg1:#e3f2ff;--bg2:#f7fbff;--card:#ffffff;--ink:#0a1628;--mut:#4a6285;--line:#cfe4f7;--soft:#e8f6ff;--softline:#a8dcff;--softink:#075985;--head1:#020617;--head2:#0a2a4d;--ac:#0284c7;--ac2:#00b4ff;--onac:#ffffff;--or:#f57c0a;--or2:#ff8a00;--inputbg:#ffffff;--shadow:rgba(10,42,77,.14);--link:#0284c7;--h3:#0a2a4d}
+#coloresBtn{margin-left:auto;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:20px;padding:7px 14px;min-height:38px;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+#dlgColores{width:min(420px,94vw);border:0;border-radius:22px;padding:22px;background:var(--card);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+#dlgColores::backdrop{background:#02061799}
+#dlgColores h3{margin:0 0 6px}
+.tema-op{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--inputbg);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:13px 15px;margin-top:10px;cursor:pointer;font:inherit;font-weight:700;min-height:52px}
+.tema-op[aria-pressed=true]{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+.tema-op .muestras{display:flex;gap:5px;margin-left:auto}
+.tema-op .muestras i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(127,127,127,.4)}
+#dlgColores .cerrar{margin-top:16px;width:100%}
+
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.55 Manrope,system-ui,-apple-system,sans-serif;background:linear-gradient(180deg,#fff6ec,#f7f4f1 320px);color:var(--ink);-webkit-text-size-adjust:100%}
-header{padding:calc(18px + env(safe-area-inset-top,0px)) 20px 18px;background:linear-gradient(135deg,#17110d,#2b1c10);color:#fff;font-family:Fraunces,Georgia,serif;font-size:26px;font-weight:700;letter-spacing:.2px;border-bottom:4px solid var(--or)}
-header::before{content:"🏡 "}
-.aviso{margin:14px 16px 0;padding:11px 14px;background:var(--soft);border:1px solid #ffd9ae;border-radius:14px;font-size:13px;color:#6b3d10}
+body{margin:0;font:15px/1.55 Manrope,system-ui,-apple-system,sans-serif;background:linear-gradient(180deg,var(--bg1),var(--bg2) 340px);background-color:var(--bg2);color:var(--ink);-webkit-text-size-adjust:100%}
+header{display:flex;align-items:center;gap:12px;padding:calc(18px + env(safe-area-inset-top,0px)) 20px 18px;background:linear-gradient(135deg,var(--head1),var(--head2));color:#fff;font-family:Fraunces,Georgia,serif;font-size:26px;font-weight:700;letter-spacing:.2px;border-bottom:4px solid var(--ac)}
+header .titulo::before{content:"🏡 "}
+.aviso{margin:14px 16px 0;padding:11px 14px;background:var(--soft);border:1px solid var(--softline);border-radius:14px;font-size:13px;color:var(--softink)}
 nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(102px,1fr));gap:9px;padding:16px;max-width:920px;margin:auto}
-nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:13px 6px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 14px rgba(90,50,10,.07);font-size:13px;font-weight:700;color:var(--ink);white-space:normal}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:13px 6px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 14px var(--shadow);font-size:13px;font-weight:700;color:var(--ink);white-space:normal}
 nav button .ico{font-size:23px;line-height:1.15}
-nav button[aria-current=true]{background:linear-gradient(135deg,var(--or2),var(--or));border-color:var(--or);color:#1d1206;box-shadow:0 8px 20px rgba(245,124,10,.35)}
+nav button[aria-current=true]{background:linear-gradient(135deg,var(--ac2),var(--ac));border-color:var(--ac);color:var(--onac);box-shadow:0 8px 20px var(--shadow)}
 main{max-width:920px;margin:auto;min-height:65vh;padding:2px 16px 26px}
-h3{font-family:Fraunces,Georgia,serif;font-size:20px;margin:26px 0 10px;color:#2b1c10}
+h3{font-family:Fraunces,Georgia,serif;font-size:20px;margin:26px 0 10px;color:var(--h3)}
 button,.btn{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:9px 15px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;white-space:nowrap;font-weight:600}
-.pri{background:linear-gradient(135deg,var(--or2),var(--or));border-color:var(--or);color:#1d1206;font-weight:800;box-shadow:0 6px 16px rgba(245,124,10,.3)}
-:focus-visible{outline:3px solid var(--or);outline-offset:2px}
-input,select,textarea{display:block;width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:inherit;margin-top:4px}
+.pri{background:linear-gradient(135deg,var(--or2),var(--or));border-color:var(--or);color:#1d1206;font-weight:800;box-shadow:0 6px 16px var(--shadow)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+input,select,textarea{display:block;width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--inputbg);color:var(--ink);margin-top:4px}
 label{display:block;margin:12px 0;font-weight:600}
-.card{background:var(--card);border:1px solid #f3e7da;border-radius:18px;padding:15px 16px;margin:10px 0;overflow-wrap:anywhere;box-shadow:0 5px 18px rgba(90,50,10,.07)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px 16px;margin:10px 0;overflow-wrap:anywhere;box-shadow:0 5px 18px var(--shadow)}
 .card>b{font-family:Fraunces,Georgia,serif;font-size:17px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px}
-.kpis .card{margin:0;border-top:4px solid var(--or);font-size:13px;color:var(--mut);font-weight:700}
+.kpis .card{margin:0;border-top:4px solid var(--ac);font-size:13px;color:var(--mut);font-weight:700}
 .kpis b{display:block;font-family:Fraunces,Georgia,serif;font-size:29px;color:var(--ink);margin-top:3px}
-dialog{width:min(540px,94vw);border:0;border-radius:22px;padding:22px;max-height:88dvh;box-shadow:0 24px 60px rgba(0,0,0,.3)}
-dialog::backdrop{background:#1d120688}
+dialog{width:min(540px,94vw);border:0;border-radius:22px;padding:22px;max-height:88dvh;background:var(--card);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+dialog::backdrop{background:#02061799}
 footer{text-align:center;font-size:13px;color:var(--mut);padding:18px 16px calc(26px + env(safe-area-inset-bottom,0px))}
-footer a{color:#b85a00;font-weight:800}
-@media(max-width:560px){nav{grid-template-columns:repeat(3,1fr)}header{font-size:23px}}
+footer a{color:var(--link);font-weight:800}
+@media(max-width:560px){nav{grid-template-columns:repeat(3,1fr)}header{font-size:22px}}
 </style></head><body>
-<header>Mi cartera inmobiliaria</header>
+<header><span class="titulo">Mi cartera inmobiliaria</span><button id="coloresBtn" type="button">🎨 Colores</button></header>
 <p class="aviso">No captures CURP, INE, datos bancarios ni domicilios de clientes. Valida precios, documentos y requisitos legales con tu notario o abogado. Tus datos viven solo en este navegador: descarga un respaldo cada semana.</p>
 <nav id="nav"></nav><main id="m"></main>
 <footer>Elaborado por InterData.mx — Guía independiente, no es un producto oficial de Anthropic.<br><a href="plantillas.html">Ver las 48 plantillas</a></footer>
@@ -121,4 +134,19 @@ const ICONS={inicio:'🏠',contactos:'👥',propiedades:'🏡',visitas:'📅',of
 function render(){$('#nav').replaceChildren(...['inicio',...Object.keys(S)].map(k=>{const b=el('button',{onclick:()=>{view=k;q='';render()}},el('span',{className:'ico',textContent:ICONS[k]||'•'}),el('span',{textContent:S[k]?.[0]||'Inicio'}));b.setAttribute('aria-current',k===view);return b}));
 $('#m').replaceChildren(...(view==='inicio'?home():list(view)))}
 render();
-</script></body></html>
+</script><dialog id="dlgColores" aria-label="Elegir colores">
+<h3>🎨 Colores</h3>
+<button type="button" class="tema-op" data-tema="interverso">InterVerso<span class="muestras"><i style="background:#020617"></i><i style="background:#00b4ff"></i><i style="background:#f57c0a"></i></span></button>
+<button type="button" class="tema-op" data-tema="interdata">Interdata<span class="muestras"><i style="background:#17110d"></i><i style="background:#f57c0a"></i><i style="background:#fff6ec"></i></span></button>
+<button type="button" class="tema-op" data-tema="claro">Claro<span class="muestras"><i style="background:#ffffff"></i><i style="background:#00b4ff"></i><i style="background:#ff8a00"></i></span></button>
+<button type="button" class="pri cerrar" id="coloresCerrar">Listo</button>
+</dialog>
+<script>
+(()=>{const K='appinmo_tema',dlg=document.getElementById('dlgColores');
+const actual=()=>document.documentElement.dataset.tema||'interverso';
+const marcar=()=>dlg.querySelectorAll('.tema-op').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tema===actual()));
+document.getElementById('coloresBtn').addEventListener('click',()=>{marcar();dlg.showModal()});
+dlg.querySelectorAll('.tema-op').forEach(b=>b.addEventListener('click',()=>{document.documentElement.dataset.tema=b.dataset.tema;try{localStorage.setItem(K,b.dataset.tema)}catch(e){}marcar()}));
+document.getElementById('coloresCerrar').addEventListener('click',()=>dlg.close());})();
+</script>
+</body></html>

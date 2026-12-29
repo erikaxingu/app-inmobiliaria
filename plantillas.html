@@ -5,43 +5,56 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>48 plantillas de Claude para asesores inmobiliarios | InterData.mx</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('appinmo_tema');if(['interverso','interdata','claro'].includes(t))document.documentElement.dataset.tema=t}catch(e){}</script>
 <style>
-:root{--bg:#f7f4f1;--card:#fff;--ink:#221a14;--mut:#6f6259;--line:#f0e0d0;--or:#f57c0a;--or2:#ff9a2e;--ortx:#a84f00;--soft:#fff2e3}
+:root{--bg1:#0a2a4d;--bg2:#020617;--card:#0d2142;--ink:#ffffff;--mut:#a9c6e8;--line:#1e3d66;--soft:#0a2a4d;--softline:#155e8a;--softink:#cdeeff;--head1:#020617;--head2:#0a2a4d;--ac:#00b4ff;--ac2:#22d3ee;--onac:#02101f;--or:#f57c0a;--or2:#ff8a00;--inputbg:#0a1b33;--shadow:rgba(0,0,0,.45);--link:#22d3ee;--h3:#ffffff}
+:root[data-tema=interdata]{--bg1:#fff6ec;--bg2:#f7f4f1;--card:#ffffff;--ink:#221a14;--mut:#6f6259;--line:#f0e0d0;--soft:#fff2e3;--softline:#ffd9ae;--softink:#6b3d10;--head1:#17110d;--head2:#2b1c10;--ac:#f57c0a;--ac2:#ff9a2e;--onac:#1d1206;--or:#f57c0a;--or2:#ff9a2e;--inputbg:#ffffff;--shadow:rgba(90,50,10,.12);--link:#b85a00;--h3:#2b1c10}
+:root[data-tema=claro]{--bg1:#e3f2ff;--bg2:#f7fbff;--card:#ffffff;--ink:#0a1628;--mut:#4a6285;--line:#cfe4f7;--soft:#e8f6ff;--softline:#a8dcff;--softink:#075985;--head1:#020617;--head2:#0a2a4d;--ac:#0284c7;--ac2:#00b4ff;--onac:#ffffff;--or:#f57c0a;--or2:#ff8a00;--inputbg:#ffffff;--shadow:rgba(10,42,77,.14);--link:#0284c7;--h3:#0a2a4d}
+#coloresBtn{margin-left:auto;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:20px;padding:7px 14px;min-height:38px;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+#dlgColores{width:min(420px,94vw);border:0;border-radius:22px;padding:22px;background:var(--card);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+#dlgColores::backdrop{background:#02061799}
+#dlgColores h3{margin:0 0 6px}
+.tema-op{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--inputbg);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:13px 15px;margin-top:10px;cursor:pointer;font:inherit;font-weight:700;min-height:52px}
+.tema-op[aria-pressed=true]{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+.tema-op .muestras{display:flex;gap:5px;margin-left:auto}
+.tema-op .muestras i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(127,127,127,.4)}
+#dlgColores .cerrar{margin-top:16px;width:100%}
+
 *{box-sizing:border-box}
-body{margin:0;background:linear-gradient(180deg,#fff6ec,var(--bg) 300px);color:var(--ink);font:15px/1.55 Manrope,system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2) 320px);background-color:var(--bg2);color:var(--ink);font:15px/1.55 Manrope,system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
 button,input,textarea,select{font:inherit;color:inherit}
 button,.btn{border:1px solid var(--line);background:var(--card);border-radius:13px;padding:9px 15px;min-height:44px;cursor:pointer;text-decoration:none;color:var(--ink);font-weight:600}
-.pri{background:linear-gradient(135deg,var(--or2),var(--or));border-color:var(--or);color:#1d1206;font-weight:800;box-shadow:0 6px 16px rgba(245,124,10,.3)}
-:focus-visible{outline:3px solid var(--or);outline-offset:1px}
-input:not([type=checkbox]),textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px}
+.pri{background:linear-gradient(135deg,var(--or2),var(--or));border-color:var(--or);color:#1d1206;font-weight:800;box-shadow:0 6px 16px var(--shadow)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:1px}
+input:not([type=checkbox]),textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--inputbg);color:var(--ink);font-size:16px}
 textarea{min-height:76px;resize:vertical}
-header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:calc(16px + env(safe-area-inset-top,0px)) 20px 16px;background:linear-gradient(135deg,#17110d,#2b1c10);color:#fff;border-bottom:4px solid var(--or)}
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:calc(16px + env(safe-area-inset-top,0px)) 20px 16px;background:linear-gradient(135deg,var(--head1),var(--head2));color:#fff;border-bottom:4px solid var(--ac)}
 h1{font-family:Fraunces,Georgia,serif;font-size:24px;margin:0;font-weight:700;flex:1 1 260px}h1::before{content:'📋 '}
 header input{flex:1 1 220px;max-width:360px;width:auto!important}
-.aviso{margin:14px 16px 0;padding:11px 14px;background:var(--soft);border:1px solid #ffd9ae;border-radius:14px;font-size:13.5px;color:#6b3d10}
+.aviso{margin:14px 16px 0;padding:11px 14px;background:var(--soft);border:1px solid var(--softline);border-radius:14px;font-size:13.5px;color:var(--softink)}
 main{display:grid;grid-template-columns:230px 320px minmax(0,1fr);min-height:75vh}
 nav,#list{border-right:1px solid var(--line);padding:12px}
-nav button{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:14px;margin-bottom:4px;font-weight:600}
-nav button[aria-current=true]{background:linear-gradient(135deg,var(--or2),var(--or));color:#1d1206;font-weight:800;box-shadow:0 6px 16px rgba(245,124,10,.3)}
-.row{display:flex;background:var(--card);border:1px solid #f3e7da;border-radius:16px;margin-bottom:8px;box-shadow:0 4px 14px rgba(90,50,10,.06);overflow:hidden}
-.row button{border:0;background:none;border-radius:0}
+nav button{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:14px;margin-bottom:4px;font-weight:600;color:var(--ink)}
+nav button[aria-current=true]{background:linear-gradient(135deg,var(--ac2),var(--ac));color:var(--onac);font-weight:800;box-shadow:0 6px 16px var(--shadow)}
+.row{display:flex;background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:8px;box-shadow:0 4px 14px var(--shadow);overflow:hidden}
+.row button{border:0;background:none;border-radius:0;color:var(--ink)}
 .row .t{flex:1;text-align:left;min-width:0}
 .row small{display:block;color:var(--mut)}
-.row.on{background:var(--soft);box-shadow:inset 4px 0 var(--or),0 4px 14px rgba(90,50,10,.08)}
-.star{font-size:20px;color:var(--ortx)}
+.row.on{background:var(--soft);box-shadow:inset 4px 0 var(--ac),0 4px 14px var(--shadow)}
+.star{font-size:20px;color:var(--or)}
 #ed{padding:20px;max-width:780px;width:100%}
 h2{margin:0;font-family:Fraunces,Georgia,serif;font-size:27px}h3{font-family:Fraunces,Georgia,serif;font-size:19px}
 .mut{color:var(--mut)}
 label{display:block;margin:12px 0;font-weight:700}
 label input,label textarea{font-weight:400;margin-top:4px}
 .chk{display:flex;gap:8px;align-items:center}
-input[type=checkbox]{width:19px;height:19px;accent-color:var(--or)}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid #f3e7da;border-radius:18px;padding:17px;font:inherit;box-shadow:0 5px 18px rgba(90,50,10,.07)}
+input[type=checkbox]{width:19px;height:19px;accent-color:var(--ac)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;font:inherit;box-shadow:0 5px 18px var(--shadow)}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 #back{display:none}
-dialog{width:min(560px,94vw);border:0;border-radius:22px;padding:22px;color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.3)}
-dialog::backdrop{background:#0007}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;z-index:9;max-width:92vw}
+dialog{width:min(560px,94vw);border:0;border-radius:22px;padding:22px;background:var(--card);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+dialog::backdrop{background:#02061799}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0a2a4d;color:#fff;padding:10px 18px;border-radius:8px;z-index:9;max-width:92vw}
 #toast:empty{display:none}
 footer{padding:20px 16px calc(26px + env(safe-area-inset-bottom,0px));text-align:center;color:var(--mut);font-size:13px}
 @media(max-width:900px){
@@ -60,6 +73,7 @@ body.edit nav,body.edit #list{display:none}
 <h1>48 plantillas de Claude para asesores inmobiliarios</h1>
 <input id="q" type="search" placeholder="Buscar en las 48 plantillas" aria-label="Buscar plantillas">
 <button id="perfil">Mi perfil</button>
+<button id="coloresBtn" type="button">🎨 Colores</button>
 </header>
 <p class="aviso"><b>No ingreses datos personales sensibles</b> (CURP, INE, datos bancarios, domicilios de clientes). Usa iniciales o nombres ficticios. Revisa precios, documentos y requisitos legales con tu notario o abogado. Los precios son orientativos; el avalúo formal lo hace un valuador.</p>
 <main><nav id="nav" aria-label="Áreas"></nav><section id="list"></section><section id="ed"></section></main>
@@ -147,6 +161,21 @@ $('#q').oninput=()=>{document.body.classList.remove('edit');renderNav();renderLi
 $('#perfil').onclick=()=>{prof.forEach((x,i)=>$('#p'+i).value=x);$('#dlg').showModal()};
 $('#dlg form').onsubmit=()=>{prof=[0,1,2,3,4].map(i=>$('#p'+i).value);save('prof',prof);preview();toast('Perfil guardado')};
 renderNav();renderList();renderEd();
+</script>
+<dialog id="dlgColores" aria-label="Elegir colores">
+<h3>🎨 Colores</h3>
+<button type="button" class="tema-op" data-tema="interverso">InterVerso<span class="muestras"><i style="background:#020617"></i><i style="background:#00b4ff"></i><i style="background:#f57c0a"></i></span></button>
+<button type="button" class="tema-op" data-tema="interdata">Interdata<span class="muestras"><i style="background:#17110d"></i><i style="background:#f57c0a"></i><i style="background:#fff6ec"></i></span></button>
+<button type="button" class="tema-op" data-tema="claro">Claro<span class="muestras"><i style="background:#ffffff"></i><i style="background:#00b4ff"></i><i style="background:#ff8a00"></i></span></button>
+<button type="button" class="pri cerrar" id="coloresCerrar">Listo</button>
+</dialog>
+<script>
+(()=>{const K='appinmo_tema',dlg=document.getElementById('dlgColores');
+const actual=()=>document.documentElement.dataset.tema||'interverso';
+const marcar=()=>dlg.querySelectorAll('.tema-op').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tema===actual()));
+document.getElementById('coloresBtn').addEventListener('click',()=>{marcar();dlg.showModal()});
+dlg.querySelectorAll('.tema-op').forEach(b=>b.addEventListener('click',()=>{document.documentElement.dataset.tema=b.dataset.tema;try{localStorage.setItem(K,b.dataset.tema)}catch(e){}marcar()}));
+document.getElementById('coloresCerrar').addEventListener('click',()=>dlg.close());})();
 </script>
 </body>
 </html>
