@@ -1,0 +1,102 @@
+<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi cartera inmobiliaria | InterData.mx</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 Lato,system-ui,sans-serif;background:#f6f7f8;color:#2f3134}
+header,nav,main,footer,.aviso{padding:10px 16px}header{background:#fff;border-bottom:3px solid #f57c0a;font-size:20px;font-weight:900}
+.aviso{margin:0;background:#fff2e3;font-size:13px}nav{display:flex;gap:6px;overflow-x:auto}
+main{max-width:900px;margin:auto;min-height:65vh}
+button,.btn{font:inherit;color:inherit;background:#fff;border:1px solid #d9dce1;border-radius:8px;padding:8px 12px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.pri,[aria-current=true]{background:#f57c0a;border-color:#f57c0a;color:#1d1206;font-weight:700}
+input,select,textarea{display:block;width:100%;font:inherit;font-size:16px;padding:8px;border:1px solid #d9dce1;border-radius:8px;background:#fff;color:inherit}
+label{display:block;margin:10px 0}.card{background:#fff;border:1px solid #e2e4e8;border-radius:10px;padding:12px;margin:10px 0;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.kpis .card{margin:0}.kpis b{display:block;font-size:24px}
+dialog{width:min(520px,94vw);border:0;border-radius:12px}dialog::backdrop{background:#0007}footer{text-align:center;font-size:13px;color:#666b72}
+</style></head><body>
+<header>Mi cartera inmobiliaria</header>
+<p class="aviso">No captures CURP, INE, datos bancarios ni domicilios de clientes. Valida precios, documentos y requisitos legales con tu notario o abogado. Tus datos viven solo en este navegador: descarga un respaldo cada semana.</p>
+<nav id="nav"></nav><main id="m"></main>
+<footer>Elaborado por InterData.mx — Guía independiente, no es un producto oficial de Anthropic.<br><a href="plantillas.html">Ver las 48 plantillas</a></footer>
+<dialog id="d"></dialog>
+<script>
+const $=s=>document.querySelector(s),KEY='inmo48_cartera';
+const C=['cliente','Contacto','cli'],P=['prop','Propiedad','prop'];
+const S={
+contactos:['Contactos',[['nombre','Nombre o alias'],['tel','WhatsApp (10 dígitos)','tel'],['tipo','Tipo',['Comprador','Propietario','Inquilino','Inversionista']],['etapa','Etapa',['Prospecto','En proceso','Cliente','Inactivo']],['interes','Interés (1 frío, 3 caliente)',['1','2','3']],['presupuesto','Presupuesto ($)','number'],['notas','Qué busca y notas','area']]],
+propiedades:['Propiedades',[['nombre','Nombre corto (ej. Casa Norte 3 rec)'],['cliente','Propietario','cli'],['operacion','Operación',['Venta','Renta']],['zona','Zona o colonia'],['precio','Precio ($)','number'],['m2','m²','number'],['rec','Recámaras','number'],['estado','Estado',['Disponible','Apartada','Vendida','Rentada','Pausada']],['notas','Notas y documentos pendientes','area']]],
+visitas:['Visitas',[P,C,['fecha','Fecha','date'],['hora','Hora','time'],['estado','Estado',['Agendada','Realizada','No asistió','Cancelada']],['notas','Comentarios del cliente','area']]],
+ofertas:['Ofertas',[P,C,['monto','Monto ofrecido ($)','number'],['comision','Mi comisión ($)','number'],['fecha','Fecha (actualízala al cerrar)','date'],['vence','Vence el apartado','date'],['estado','Estado',['Presentada','En negociación','Apartado','Cerrada','Rechazada']]]],
+rentas:['Rentas',[P,['cliente','Inquilino','cli'],['monto','Renta mensual ($)','number'],['dia','Día de pago (1 a 31)','number'],['inicio','Inicio','date'],['vence','Fin del contrato','date'],['estado','Estado',['Vigente','Renovada','Terminada']]]],
+pagos:['Cobranza',[['renta','Renta','renta'],['mes','Mes pagado','month'],['monto','Monto ($)','number'],['fecha','Fecha de pago','date']]],
+tareas:['Pendientes',[C,['desc','Pendiente'],['fecha','Fecha','date'],['estado','Estado',['Por hacer','Hecho']]]],
+gastos:['Gastos',[['desc','Concepto'],['monto','Monto ($)','number'],['fecha','Fecha','date']]]};
+const REF={cli:'contactos',prop:'propiedades',renta:'rentas'},MONEY=['precio','presupuesto','monto','comision'];
+const byId=(k,id)=>db[k].find(x=>x.id===id);
+const rname=r=>(byId('propiedades',r?.prop)?.nombre||'')+' / '+(byId('contactos',r?.cliente)?.nombre||'');
+const opts=t=>db[REF[t]].map(x=>[x.id,t==='renta'?rname(x):x.nombre]);
+let db={},view='inicio',q='',locked=false;
+const valid=o=>o&&Object.keys(S).every(k=>Array.isArray(o[k]));
+const empty=()=>Object.fromEntries(Object.keys(S).map(k=>[k,[]]));
+try{const r=localStorage.getItem(KEY);db=r?JSON.parse(r):empty();if(!valid(db))throw 0}catch{db=empty();locked=true;alert('No se pudieron leer tus datos. No se guardará nada para no sobrescribirlos.')}
+function save(){if(locked)return;try{localStorage.setItem(KEY,JSON.stringify(db))}catch{alert('No se pudo guardar. Descarga un respaldo ahora.')}}
+function el(t,p={},...k){const e=Object.assign(document.createElement(t),p);e.append(...k);return e}
+const btn=(t,f,c='')=>el('button',{textContent:t,onclick:f,className:c});
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('sv')};
+const money=n=>Number(n||0).toLocaleString('es-MX',{style:'currency',currency:'MXN'});
+const sum=(a,f)=>a.reduce((s,x)=>s+Number(x[f]||0),0);
+const cli=id=>byId('contactos',id);
+function wa(c,text){const t=(c?.tel||'').replace(/\D/g,'');if(!t)return '';
+return el('a',{className:'btn',textContent:'WhatsApp',target:'_blank',rel:'noopener',href:'https://wa.me/'+(t.length===10?'52':'')+t+'?text='+encodeURIComponent(text)})}
+function message(k,r,c){const n=c?.nombre||'',p=byId('propiedades',r.prop)?.nombre||'';
+if(k==='visitas')return `Hola ${n}, te confirmo la visita a ${p} el ${r.fecha} a las ${r.hora}. ¿Me confirmas tu asistencia?`;
+if(k==='ofertas')return `Hola ${n}, te escribo sobre la oferta por ${p}. ¿Podemos revisar el siguiente paso?`;
+if(k==='rentas')return `Hola ${n}, te escribo sobre la renta de ${p}. El contrato termina el ${r.vence}. ¿Platicamos sobre la renovación?`;
+if(k==='propiedades')return `Hola ${n}, te comparto avances sobre ${r.nombre}. ¿Cuándo podemos platicar?`;
+return `Hola ${n}, te escribo para dar seguimiento. ¿Tienes un momento?`}
+function form(k,r){
+const inputs={};
+const fields=S[k][1].map(([f,label,type])=>{let i;
+if(Array.isArray(type)||REF[type]){const o=REF[type]?opts(type):type.map(x=>[x,x]);i=el('select',{},...o.map(([v,t])=>new Option(t,v)))}
+else i=el(type==='area'?'textarea':'input');
+if(i.tagName==='INPUT')i.type=type||'text';
+if(r[f]!=null)i.value=r[f];
+i.required=['nombre','cliente','prop','renta','mes','desc','monto'].includes(f)||(f==='vence'&&k==='rentas');inputs[f]=i;return el('label',{},label,i)});
+const fm=el('form',{onsubmit:e=>{e.preventDefault();const n={...r,id:r.id||Date.now().toString(36)};for(const f in inputs)n[f]=inputs[f].value;
+const i=db[k].findIndex(x=>x.id===n.id);i<0?db[k].push(n):db[k][i]=n;save();$('#d').close();render()}},
+el('h3',{textContent:S[k][0]}),...fields,el('div',{className:'acts'},el('button',{className:'pri',textContent:'Guardar'}),el('button',{type:'button',textContent:'Cancelar',onclick:()=>$('#d').close()})));
+$('#d').replaceChildren(fm);$('#d').showModal()}
+function del(k,r){if(Object.values(db).some(a=>a.some(x=>[x.cliente,x.prop,x.renta].includes(r.id))))return alert('Tiene registros ligados. Bórralos primero o cambia su estado.');
+if(confirm('¿Borrar este registro?')){db[k]=db[k].filter(x=>x!==r);save();render()}}
+function renew(r){const next=d=>{if(!d)return '';const x=new Date(d+'T12:00');x.setFullYear(x.getFullYear()+1);return x.toLocaleDateString('sv')};
+r.estado='Renovada';const n={...r,id:Date.now().toString(36),estado:'Vigente',inicio:r.vence,vence:next(r.vence)};db.rentas.push(n);save();render();form('rentas',n)}
+const paid=r=>db.pagos.some(p=>p.renta===r.id&&p.mes===day().slice(0,7));
+function pay(r){if(paid(r))return alert('Este mes ya está registrado.');db.pagos.push({id:Date.now().toString(36),renta:r.id,mes:day().slice(0,7),monto:r.monto,fecha:day()});save();render()}
+function card(k,r){const c=k==='contactos'?r:cli(r.cliente);
+const title=k==='contactos'||k==='propiedades'?r.nombre:k==='pagos'?rname(byId('rentas',r.renta)):r.prop?rname(r):r.desc;
+const lines=S[k][1].filter(([f])=>!['cliente','nombre','prop','renta'].includes(f)&&r[f]).map(([f,l])=>el('div',{textContent:l.replace(' ($)','')+': '+(MONEY.includes(f)?money(r[f]):r[f])}));
+if(k==='propiedades'&&c)lines.unshift(el('div',{textContent:'Propietario: '+c.nombre}));
+if(k==='tareas'&&c)lines.unshift(el('div',{textContent:'Contacto: '+c.nombre}));
+return el('div',{className:'card'},el('b',{textContent:title}),...lines,el('div',{className:'acts'},
+k==='gastos'||k==='pagos'?'':wa(c,message(k,r,c)),k==='rentas'&&r.estado==='Vigente'?btn('Registrar pago del mes',()=>pay(r)):'',k==='rentas'&&r.estado==='Vigente'?btn('Renovar',()=>renew(r)):'',btn('Editar',()=>form(k,r)),btn('Borrar',()=>del(k,r))))}
+const group=(title,k,a)=>[el('h3',{textContent:title+' ('+a.length+')'}),...a.map(r=>card(k,r))];
+const byDate=f=>(a,b)=>(a[f]||'9').localeCompare(b[f]||'9');
+function home(){const m=day().slice(0,7),vig=db.rentas.filter(r=>r.estado==='Vigente'),d=new Date(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+const open=db.ofertas.filter(o=>!['Cerrada','Rechazada'].includes(o.estado)),month=(a,f)=>sum(a.filter(x=>x.fecha?.startsWith(m)),f);
+const k=[['Propiedades disponibles',db.propiedades.filter(p=>p.estado==='Disponible').length],['Contactos activos',db.contactos.filter(c=>c.etapa!=='Inactivo').length],['Visitas del mes',db.visitas.filter(v=>v.estado!=='Cancelada'&&v.fecha?.startsWith(m)).length],['Ofertas abiertas',open.length],['Comisiones cerradas del año',money(sum(db.ofertas.filter(o=>o.estado==='Cerrada'&&o.fecha?.startsWith(m.slice(0,4))),'comision'))],['Rentas vigentes',vig.length],['Cobrado este mes',money(month(db.pagos,'monto'))],['Gastos del mes',money(month(db.gastos,'monto'))]];
+return [el('div',{className:'kpis'},...k.map(([t,v])=>el('div',{className:'card'},t,el('b',{textContent:v})))),
+...group('Pendientes para hoy o atrasados','tareas',db.tareas.filter(t=>t.estado!=='Hecho'&&t.fecha<=day()).sort(byDate('fecha'))),
+...group('Visitas de los próximos 7 días','visitas',db.visitas.filter(v=>v.estado==='Agendada'&&v.fecha>=day()&&v.fecha<=day(7)).sort(byDate('fecha'))),
+...group('Rentas sin pago este mes','rentas',vig.filter(r=>!paid(r)&&Math.min(r.dia||1,last)<=d.getDate())),
+...group('Contratos vencidos o por vencer en 60 días','rentas',vig.filter(r=>r.vence&&r.vence<=day(60)).sort(byDate('vence'))),
+...group('Apartados vencidos o por vencer en 7 días','ofertas',open.filter(o=>o.vence&&o.vence<=day(7))),
+el('h3',{textContent:'Respaldo'}),el('div',{className:'acts'},btn('Descargar respaldo',backup,'pri')),
+el('label',{},'Restaurar desde un respaldo',el('input',{type:'file',accept:'.json',onchange:restore}))]}
+function backup(){const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'})),download:'respaldo-inmobiliaria-'+day()+'.json'});a.click()}
+async function restore(e){try{const o=JSON.parse(await e.target.files[0].text());if(!valid(o))throw 0;if(confirm('Esto reemplaza todos los datos actuales. ¿Continuar?')){db=o;locked=false;save();render()}}catch{alert('Ese archivo no es un respaldo válido.')}}
+function list(k){const box=el('div');
+const draw=()=>box.replaceChildren(...db[k].filter(r=>(Object.values(r).join(' ')+' '+rname(r.renta?byId('rentas',r.renta):r)).toLowerCase().includes(q)).map(r=>card(k,r)));
+const s=el('input',{type:'search',placeholder:'Buscar',value:q,oninput:()=>{q=s.value.toLowerCase();draw()}});draw();
+return [el('div',{className:'acts'},btn('Agregar',()=>{const miss=S[k][1].find(([,,t])=>REF[t]&&!db[REF[t]].length);miss?alert('Primero agrega un registro en '+S[REF[miss[2]]][0]+'.'):form(k,{})},'pri')),el('label',{},s),box]}
+function render(){$('#nav').replaceChildren(...['inicio',...Object.keys(S)].map(k=>{const b=btn(S[k]?.[0]||'Inicio',()=>{view=k;q='';render()});b.setAttribute('aria-current',k===view);return b}));
+$('#m').replaceChildren(...(view==='inicio'?home():list(view)))}
+render();
+</script></body></html>
