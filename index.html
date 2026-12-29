@@ -1,16 +1,37 @@
-<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mi cartera inmobiliaria | InterData.mx</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 Lato,system-ui,sans-serif;background:#f6f7f8;color:#2f3134}
-header,nav,main,footer,.aviso{padding:10px 16px}header{background:#fff;border-bottom:3px solid #f57c0a;font-size:20px;font-weight:900}
-.aviso{margin:0;background:#fff2e3;font-size:13px}nav{display:flex;gap:6px;overflow-x:auto}
-main{max-width:900px;margin:auto;min-height:65vh}
-button,.btn{font:inherit;color:inherit;background:#fff;border:1px solid #d9dce1;border-radius:8px;padding:8px 12px;cursor:pointer;text-decoration:none;white-space:nowrap}
-.pri,[aria-current=true]{background:#f57c0a;border-color:#f57c0a;color:#1d1206;font-weight:700}
-input,select,textarea{display:block;width:100%;font:inherit;font-size:16px;padding:8px;border:1px solid #d9dce1;border-radius:8px;background:#fff;color:inherit}
-label{display:block;margin:10px 0}.card{background:#fff;border:1px solid #e2e4e8;border-radius:10px;padding:12px;margin:10px 0;overflow-wrap:anywhere}
-.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.kpis .card{margin:0}.kpis b{display:block;font-size:24px}
-dialog{width:min(520px,94vw);border:0;border-radius:12px}dialog::backdrop{background:#0007}footer{text-align:center;font-size:13px;color:#666b72}
+:root{--or:#f57c0a;--or2:#ff9a2e;--ink:#221a14;--mut:#6f6259;--line:#f0e0d0;--soft:#fff2e3;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 Manrope,system-ui,-apple-system,sans-serif;background:linear-gradient(180deg,#fff6ec,#f7f4f1 320px);color:var(--ink);-webkit-text-size-adjust:100%}
+header{padding:calc(18px + env(safe-area-inset-top,0px)) 20px 18px;background:linear-gradient(135deg,#17110d,#2b1c10);color:#fff;font-family:Fraunces,Georgia,serif;font-size:26px;font-weight:700;letter-spacing:.2px;border-bottom:4px solid var(--or)}
+header::before{content:"🏡 "}
+.aviso{margin:14px 16px 0;padding:11px 14px;background:var(--soft);border:1px solid #ffd9ae;border-radius:14px;font-size:13px;color:#6b3d10}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(102px,1fr));gap:9px;padding:16px;max-width:920px;margin:auto}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:13px 6px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 14px rgba(90,50,10,.07);font-size:13px;font-weight:700;color:var(--ink);white-space:normal}
+nav button .ico{font-size:23px;line-height:1.15}
+nav button[aria-current=true]{background:linear-gradient(135deg,var(--or2),var(--or));border-color:var(--or);color:#1d1206;box-shadow:0 8px 20px rgba(245,124,10,.35)}
+main{max-width:920px;margin:auto;min-height:65vh;padding:2px 16px 26px}
+h3{font-family:Fraunces,Georgia,serif;font-size:20px;margin:26px 0 10px;color:#2b1c10}
+button,.btn{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:9px 15px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;white-space:nowrap;font-weight:600}
+.pri{background:linear-gradient(135deg,var(--or2),var(--or));border-color:var(--or);color:#1d1206;font-weight:800;box-shadow:0 6px 16px rgba(245,124,10,.3)}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+input,select,textarea{display:block;width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:inherit;margin-top:4px}
+label{display:block;margin:12px 0;font-weight:600}
+.card{background:var(--card);border:1px solid #f3e7da;border-radius:18px;padding:15px 16px;margin:10px 0;overflow-wrap:anywhere;box-shadow:0 5px 18px rgba(90,50,10,.07)}
+.card>b{font-family:Fraunces,Georgia,serif;font-size:17px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px}
+.kpis .card{margin:0;border-top:4px solid var(--or);font-size:13px;color:var(--mut);font-weight:700}
+.kpis b{display:block;font-family:Fraunces,Georgia,serif;font-size:29px;color:var(--ink);margin-top:3px}
+dialog{width:min(540px,94vw);border:0;border-radius:22px;padding:22px;max-height:88dvh;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:#1d120688}
+footer{text-align:center;font-size:13px;color:var(--mut);padding:18px 16px calc(26px + env(safe-area-inset-bottom,0px))}
+footer a{color:#b85a00;font-weight:800}
+@media(max-width:560px){nav{grid-template-columns:repeat(3,1fr)}header{font-size:23px}}
 </style></head><body>
 <header>Mi cartera inmobiliaria</header>
 <p class="aviso">No captures CURP, INE, datos bancarios ni domicilios de clientes. Valida precios, documentos y requisitos legales con tu notario o abogado. Tus datos viven solo en este navegador: descarga un respaldo cada semana.</p>
@@ -96,7 +117,8 @@ function list(k){const box=el('div');
 const draw=()=>box.replaceChildren(...db[k].filter(r=>(Object.values(r).join(' ')+' '+rname(r.renta?byId('rentas',r.renta):r)).toLowerCase().includes(q)).map(r=>card(k,r)));
 const s=el('input',{type:'search',placeholder:'Buscar',value:q,oninput:()=>{q=s.value.toLowerCase();draw()}});draw();
 return [el('div',{className:'acts'},btn('Agregar',()=>{const miss=S[k][1].find(([,,t])=>REF[t]&&!db[REF[t]].length);miss?alert('Primero agrega un registro en '+S[REF[miss[2]]][0]+'.'):form(k,{})},'pri')),el('label',{},s),box]}
-function render(){$('#nav').replaceChildren(...['inicio',...Object.keys(S)].map(k=>{const b=btn(S[k]?.[0]||'Inicio',()=>{view=k;q='';render()});b.setAttribute('aria-current',k===view);return b}));
+const ICONS={inicio:'🏠',contactos:'👥',propiedades:'🏡',visitas:'📅',ofertas:'🤝',rentas:'🔑',pagos:'💰',tareas:'✅',gastos:'🧾'};
+function render(){$('#nav').replaceChildren(...['inicio',...Object.keys(S)].map(k=>{const b=el('button',{onclick:()=>{view=k;q='';render()}},el('span',{className:'ico',textContent:ICONS[k]||'•'}),el('span',{textContent:S[k]?.[0]||'Inicio'}));b.setAttribute('aria-current',k===view);return b}));
 $('#m').replaceChildren(...(view==='inicio'?home():list(view)))}
 render();
 </script></body></html>

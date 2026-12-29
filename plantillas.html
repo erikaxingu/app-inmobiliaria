@@ -2,48 +2,48 @@
 <html lang="es-MX">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>48 plantillas de Claude para asesores inmobiliarios | InterData.mx</title>
-<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f7f8;--card:#fff;--ink:#2f3134;--mut:#666b72;--line:#e2e4e8;--or:#f57c0a;--ortx:#a84f00;--soft:#fff2e3}
+:root{--bg:#f7f4f1;--card:#fff;--ink:#221a14;--mut:#6f6259;--line:#f0e0d0;--or:#f57c0a;--or2:#ff9a2e;--ortx:#a84f00;--soft:#fff2e3}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Lato,system-ui,sans-serif}
+body{margin:0;background:linear-gradient(180deg,#fff6ec,var(--bg) 300px);color:var(--ink);font:15px/1.55 Manrope,system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
 button,input,textarea,select{font:inherit;color:inherit}
-button,.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:9px 14px;cursor:pointer;text-decoration:none;color:var(--ink)}
-.pri{background:var(--or);border-color:var(--or);color:#1d1206;font-weight:700}
+button,.btn{border:1px solid var(--line);background:var(--card);border-radius:13px;padding:9px 15px;min-height:44px;cursor:pointer;text-decoration:none;color:var(--ink);font-weight:600}
+.pri{background:linear-gradient(135deg,var(--or2),var(--or));border-color:var(--or);color:#1d1206;font-weight:800;box-shadow:0 6px 16px rgba(245,124,10,.3)}
 :focus-visible{outline:3px solid var(--or);outline-offset:1px}
-input:not([type=checkbox]),textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:16px}
+input:not([type=checkbox]),textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px}
 textarea{min-height:76px;resize:vertical}
-header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 20px;background:var(--card);border-bottom:3px solid var(--or)}
-h1{font-size:20px;margin:0;font-weight:900;flex:1 1 260px}
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:calc(16px + env(safe-area-inset-top,0px)) 20px 16px;background:linear-gradient(135deg,#17110d,#2b1c10);color:#fff;border-bottom:4px solid var(--or)}
+h1{font-family:Fraunces,Georgia,serif;font-size:24px;margin:0;font-weight:700;flex:1 1 260px}h1::before{content:'📋 '}
 header input{flex:1 1 220px;max-width:360px;width:auto!important}
-.aviso{margin:0;padding:9px 20px;background:var(--soft);font-size:13.5px}
+.aviso{margin:14px 16px 0;padding:11px 14px;background:var(--soft);border:1px solid #ffd9ae;border-radius:14px;font-size:13.5px;color:#6b3d10}
 main{display:grid;grid-template-columns:230px 320px minmax(0,1fr);min-height:75vh}
 nav,#list{border-right:1px solid var(--line);padding:12px}
-nav button{display:block;width:100%;text-align:left;border:0;background:none}
-nav button[aria-current=true]{background:var(--soft);color:var(--ortx);font-weight:700}
-.row{display:flex;border-bottom:1px solid var(--line)}
+nav button{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:14px;margin-bottom:4px;font-weight:600}
+nav button[aria-current=true]{background:linear-gradient(135deg,var(--or2),var(--or));color:#1d1206;font-weight:800;box-shadow:0 6px 16px rgba(245,124,10,.3)}
+.row{display:flex;background:var(--card);border:1px solid #f3e7da;border-radius:16px;margin-bottom:8px;box-shadow:0 4px 14px rgba(90,50,10,.06);overflow:hidden}
 .row button{border:0;background:none;border-radius:0}
 .row .t{flex:1;text-align:left;min-width:0}
 .row small{display:block;color:var(--mut)}
-.row.on{background:var(--soft);box-shadow:inset 3px 0 var(--or)}
+.row.on{background:var(--soft);box-shadow:inset 4px 0 var(--or),0 4px 14px rgba(90,50,10,.08)}
 .star{font-size:20px;color:var(--ortx)}
 #ed{padding:20px;max-width:780px;width:100%}
-h2{margin:0;font-size:24px}
+h2{margin:0;font-family:Fraunces,Georgia,serif;font-size:27px}h3{font-family:Fraunces,Georgia,serif;font-size:19px}
 .mut{color:var(--mut)}
 label{display:block;margin:12px 0;font-weight:700}
 label input,label textarea{font-weight:400;margin-top:4px}
 .chk{display:flex;gap:8px;align-items:center}
 input[type=checkbox]{width:19px;height:19px;accent-color:var(--or)}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;font:inherit}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid #f3e7da;border-radius:18px;padding:17px;font:inherit;box-shadow:0 5px 18px rgba(90,50,10,.07)}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 #back{display:none}
-dialog{width:min(560px,94vw);border:1px solid var(--line);border-radius:12px;padding:20px;color:var(--ink)}
+dialog{width:min(560px,94vw);border:0;border-radius:22px;padding:22px;color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.3)}
 dialog::backdrop{background:#0007}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;z-index:9;max-width:92vw}
 #toast:empty{display:none}
-footer{padding:20px;text-align:center;border-top:1px solid var(--line);color:var(--mut);font-size:13px}
+footer{padding:20px 16px calc(26px + env(safe-area-inset-bottom,0px));text-align:center;color:var(--mut);font-size:13px}
 @media(max-width:900px){
 main{display:block}
 nav{display:flex;overflow-x:auto;gap:4px;border:0;border-bottom:1px solid var(--line)}
@@ -93,7 +93,8 @@ function base(){let i=0;return BASE.replace(/\[[^\]]+\]/g,m=>prof[i++]?.trim().r
 const own=()=>fill(cur.x,vals[cur.id]);
 const full=()=>ctx?base()+'\n\n'+own():own();
 function renderNav(){
-  const names=[...DATA.map((a,i)=>[i,(i+1)+'. '+a.n]),['fav','★ Favoritos ('+fav.length+')']];
+  const AICO=['🎯','📊','🤝','🔑','📲','📣'];
+  const names=[...DATA.map((a,i)=>[i,(AICO[i]||'•')+' '+(i+1)+'. '+a.n]),['fav','★ Favoritos ('+fav.length+')']];
   $('#nav').replaceChildren(...names.map(([k,n])=>{
     const b=el('button',{textContent:n,onclick:()=>{area=k;$('#q').value='';document.body.classList.remove('edit');renderNav();renderList()}});
     b.setAttribute('aria-current',k===area&&!$('#q').value);return b}));
