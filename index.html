@@ -51,6 +51,12 @@ dialog{width:min(540px,94vw);border:0;border-radius:22px;padding:22px;max-height
 dialog::backdrop{background:#02061799}
 footer{text-align:center;font-size:13px;color:var(--mut);padding:18px 16px calc(26px + env(safe-area-inset-bottom,0px))}
 footer a{color:var(--link);font-weight:800}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-top:10px;box-shadow:0 5px 18px var(--shadow)}
+.cal button{min-height:42px;border:0;border-radius:12px;padding:0;font-size:14px;background:transparent;box-shadow:none}
+.cal button.pri{background:linear-gradient(135deg,var(--or2),var(--or));color:#1d1206}
+.cal b{font-size:12px;color:var(--mut)}
+.calhead{display:flex;align-items:center;gap:10px}
+.calhead b{font-family:Fraunces,Georgia,serif;font-size:20px;text-transform:capitalize}
 @media(max-width:560px){nav{grid-template-columns:repeat(3,1fr)}header{font-size:22px}}
 </style></head><body>
 <header><span class="titulo">Mi cartera inmobiliaria</span><button id="coloresBtn" type="button">🎨 Colores</button><button id="salirBtn" type="button" hidden>Cerrar sesión</button></header>
@@ -168,6 +174,42 @@ function list(k){const box=el('div');
 const draw=()=>box.replaceChildren(...db[k].filter(r=>(Object.values(r).join(' ')+' '+rname(r.renta?byId('rentas',r.renta):r)).toLowerCase().includes(q)).map(r=>card(k,r)));
 const s=el('input',{type:'search',placeholder:'Buscar',value:q,oninput:()=>{q=s.value.toLowerCase();draw()}});draw();
 return [el('div',{className:'acts'},btn('Agregar',()=>{const miss=S[k][1].find(([,,t])=>REF[t]&&!db[REF[t]].length);miss?alert('Primero agrega un registro en '+S[REF[miss[2]]][0]+'.'):form(k,{})},'pri')),el('label',{},s),box]}
+
+const ymd=d=>d.replace(/-/g,''),nextDay=d=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+1);return ymd(x.toLocaleDateString('sv'))};
+function evSpan(e){if(!e.hora)return [ymd(e.fecha),nextDay(e.fecha)];const a=new Date(e.fecha+'T'+e.hora),f=d=>ymd(d.toLocaleDateString('sv'))+'T'+d.toTimeString().slice(0,8).replace(/:/g,'');return [f(a),f(new Date(+a+36e5))]}
+const gcalEv=e=>'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(e.titulo)+'&dates='+evSpan(e).join('/');
+function icsEv(list){if(!list.length)return alert('No hay citas próximas.');const esc=t=>String(t).replace(/([\\;,])/g,'\\$1').replace(/\n/g,'\\n'),stamp=new Date().toISOString().replace(/[-:]|\.\d+/g,'');const ev=list.flatMap(e=>{const [a,b]=evSpan(e),v=e.hora?'':';VALUE=DATE';return ['BEGIN:VEVENT','UID:'+e.id+'@inmobiliaria','DTSTAMP:'+stamp,'DTSTART'+v+':'+a,'DTEND'+v+':'+b,'SUMMARY:'+esc(e.titulo),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Recordatorio','TRIGGER:-PT'+(e.hora?'1H':'6H'),'END:VALARM','END:VEVENT']});el('a',{href:URL.createObjectURL(new Blob([['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Mi cartera inmobiliaria//ES',...ev,'END:VCALENDAR'].join('\r\n')],{type:'text/calendar'})),download:'citas-inmobiliaria.ics'}).click()}
+function eventosDia(d){
+const ev=[];
+db.visitas.filter(r=>r.fecha===d).forEach(r=>ev.push({k:'visitas',r,fecha:d,hora:r.hora||'',id:'visita-'+r.id,titulo:'Visita: '+rname(r)}));
+db.tareas.filter(r=>r.fecha===d).forEach(r=>ev.push({k:'tareas',r,fecha:d,hora:'',id:'pendiente-'+r.id,titulo:'Pendiente: '+(r.desc||'')}));
+db.rentas.filter(r=>r.vence===d).forEach(r=>ev.push({k:'rentas',r,fecha:d,hora:'',id:'renta-'+r.id,titulo:'Vence contrato: '+rname(r)}));
+db.ofertas.filter(r=>r.vence===d).forEach(r=>ev.push({k:'ofertas',r,fecha:d,hora:'',id:'oferta-'+r.id,titulo:'Vence apartado: '+rname(r)}));
+return ev.sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99'))}
+function eventosProximos(){
+const ev=[];
+db.visitas.filter(r=>r.estado!=='Cancelada'&&r.fecha>=day()).forEach(r=>ev.push({fecha:r.fecha,hora:r.hora||'',id:'visita-'+r.id,titulo:'Visita: '+rname(r)}));
+db.tareas.filter(r=>r.estado!=='Hecho'&&r.fecha>=day()).forEach(r=>ev.push({fecha:r.fecha,hora:'',id:'pendiente-'+r.id,titulo:'Pendiente: '+(r.desc||'')}));
+db.rentas.filter(r=>r.estado==='Vigente'&&r.vence>=day()).forEach(r=>ev.push({fecha:r.vence,hora:'',id:'renta-'+r.id,titulo:'Vence contrato: '+rname(r)}));
+db.ofertas.filter(r=>!['Cerrada','Rechazada'].includes(r.estado)&&r.vence>=day()).forEach(r=>ev.push({fecha:r.vence,hora:'',id:'oferta-'+r.id,titulo:'Vence apartado: '+rname(r)}));
+return ev.sort((a,b)=>(a.fecha+(a.hora||'')).localeCompare(b.fecha+(b.hora||'')))}
+let cm=day().slice(0,7),sel=day();
+function agenda(){
+const [y,m]=cm.split('-').map(Number),first=(new Date(y,m-1,1).getDay()+6)%7,n=new Date(y,m,0).getDate();
+const move=k=>{const x=new Date(y,m-1+k,1);cm=x.toLocaleDateString('sv').slice(0,7);sel=cm===day().slice(0,7)?day():cm+'-01';render()};
+const grid=el('div',{className:'cal'},...['L','M','M','J','V','S','D'].map(t=>el('b',{textContent:t})),...Array.from({length:first},()=>el('span')));
+for(let i=1;i<=n;i++){const d=cm+'-'+String(i).padStart(2,'0'),c=eventosDia(d).length;const b=btn(i+(c?' •':''),()=>{sel=d;render()},d===sel?'pri':'');b.setAttribute('aria-label',d+', '+c+' eventos');if(d===day())b.style.fontWeight='900';grid.append(b)}
+const ev=eventosDia(sel);
+const addVisita=()=>{if(!db.propiedades.length||!db.contactos.length)return alert('Primero agrega una propiedad y un contacto.');form('visitas',{fecha:sel})};
+const addPendiente=()=>form('tareas',{fecha:sel});
+const evCard=e=>{const c=card(e.k,e.r);c.prepend(el('div',{textContent:e.titulo,style:'font-weight:800;color:var(--link);margin-bottom:4px'}));c.querySelector('.acts')?.append(btn('Calendario del teléfono',()=>icsEv([e])),el('a',{className:'btn',textContent:'Google Calendar',target:'_blank',rel:'noopener',href:gcalEv(e)}));return c};
+return [el('div',{className:'calhead'},btn('‹',()=>move(-1)),el('b',{textContent:new Date(y,m-1,1).toLocaleDateString('es-MX',{month:'long',year:'numeric'})}),btn('›',()=>move(1)),btn('Hoy',()=>{cm=day().slice(0,7);sel=day();render()})),
+grid,
+el('h3',{textContent:new Date(sel+'T12:00').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'})}),
+el('div',{className:'acts'},btn('Agregar visita este día',addVisita,'pri'),btn('Agregar pendiente este día',addPendiente)),
+...(ev.length?ev.map(evCard):[el('div',{className:'card',textContent:'Sin eventos este día.'})]),
+el('p',{},btn('Pasar todas las próximas al teléfono',()=>icsEv(eventosProximos())))]}
+
 function authView(){
 const email=el('input',{type:'email',placeholder:'correo@ejemplo.com',required:true,autocomplete:'email'});
 const pass=el('input',{type:'password',placeholder:'Contraseña (mín. 6 caracteres)',required:true,minLength:6,autocomplete:authMode==='login'?'current-password':'new-password'});
@@ -200,13 +242,13 @@ if(user&&pulledFor!==user.id){pulledFor=user.id;await pullCloud()}
 if(!user){pulledFor=null;setSync('')}
 render();
 }
-const ICONS={inicio:'🏠',contactos:'👥',propiedades:'🏡',visitas:'📅',ofertas:'🤝',rentas:'🔑',pagos:'💰',tareas:'✅',gastos:'🧾'};
+const ICONS={inicio:'🏠',contactos:'👥',propiedades:'🏡',visitas:'👀',ofertas:'🤝',rentas:'🔑',pagos:'💰',tareas:'✅',agenda:'📅',gastos:'🧾'};
 function render(){
 $('#salirBtn').hidden=!sessionUser;
 if(!authChecked){$('#nav').replaceChildren();$('#m').replaceChildren(el('div',{className:'card auth'},el('h3',{textContent:'Cargando…'})));return}
 if(!sessionUser){$('#nav').replaceChildren();$('#m').replaceChildren(...authView());return}
-$('#nav').replaceChildren(...['inicio',...Object.keys(S)].map(k=>{const b=el('button',{onclick:()=>{view=k;q='';render()}},el('span',{className:'ico',textContent:ICONS[k]||'•'}),el('span',{textContent:S[k]?.[0]||'Inicio'}));b.setAttribute('aria-current',k===view);return b}));
-$('#m').replaceChildren(...(view==='inicio'?home():list(view)))}
+$('#nav').replaceChildren(...['inicio','contactos','propiedades','visitas','ofertas','rentas','pagos','tareas','agenda','gastos'].map(k=>{const b=el('button',{onclick:()=>{view=k;q='';render()}},el('span',{className:'ico',textContent:ICONS[k]||'•'}),el('span',{textContent:S[k]?.[0]||(k==='agenda'?'Agenda':'Inicio')}));b.setAttribute('aria-current',k===view);return b}));
+$('#m').replaceChildren(...(view==='inicio'?home():view==='agenda'?agenda():list(view)))}
 $('#salirBtn').addEventListener('click',async()=>{if(sb)await sb.auth.signOut()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&sessionUser)pushCloud()});
 render();
