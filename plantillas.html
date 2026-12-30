@@ -49,10 +49,20 @@ header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:calc(16px
 h1{font-family:Fraunces,Georgia,serif;font-size:24px;margin:0;font-weight:700;flex:1 1 260px}h1::before{content:'📋 '}
 header input{flex:1 1 220px;max-width:360px;width:auto!important;background:#ffffff;color:#0A3323}
 .aviso{margin:14px 16px 0;padding:11px 14px;background:var(--soft);border:1px solid var(--softline);border-radius:14px;font-size:13.5px;color:var(--softink)}
-main{display:grid;grid-template-columns:230px 320px minmax(0,1fr);min-height:75vh}
+main{display:grid;grid-template-columns:288px 320px minmax(0,1fr);min-height:75vh}
 nav,#list{border-right:1px solid var(--line);padding:12px}
-nav button{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:14px;margin-bottom:4px;font-weight:600;color:var(--ink)}
-nav button[aria-current=true]{background:linear-gradient(135deg,var(--ac2),var(--ac));color:var(--onac);font-weight:800;box-shadow:0 6px 16px var(--shadow)}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+nav button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%;min-height:92px;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:18px;padding:12px;font-weight:600;color:var(--ink);box-shadow:0 4px 14px var(--shadow)}
+nav button:hover{border-color:#839958}
+nav button:last-child{grid-column:1/-1;min-height:64px;flex-direction:row;align-items:center}
+.cat-ico{width:40px;height:40px;flex:0 0 40px;border-radius:13px;background:var(--soft);display:grid;place-items:center;color:var(--ink)}
+.cat-ico svg{width:27px;height:27px;display:block}
+.cat-txt{min-width:0}
+.cat-txt b{display:block;line-height:1.18;font-size:14.5px;overflow-wrap:anywhere}
+.cat-txt small{display:block;margin-top:3px;color:var(--mut);font-weight:700;font-size:12px}
+nav button[aria-current=true]{background:linear-gradient(135deg,#f9a8b8,#F98093);border-color:#F98093;color:#4a0f1c;font-weight:800;box-shadow:0 8px 18px var(--shadow)}
+nav button[aria-current=true] .cat-ico{background:rgba(255,255,255,.42);color:#0A3323}
+nav button[aria-current=true] .cat-txt small{color:#7c2438}
 .row{display:flex;background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:8px;box-shadow:0 4px 14px var(--shadow);overflow:hidden}
 .row button{border:0;background:none;border-radius:0;color:var(--ink)}
 .row .t{flex:1;text-align:left;min-width:0}
@@ -76,8 +86,7 @@ dialog::backdrop{background:rgba(10,51,35,.6)}
 footer{padding:20px 16px calc(26px + env(safe-area-inset-bottom,0px));text-align:center;color:var(--mut);font-size:13px}
 @media(max-width:900px){
 main{display:block}
-nav{display:flex;overflow-x:auto;gap:4px;border:0;border-bottom:1px solid var(--line)}
-nav button{width:auto;white-space:nowrap}
+nav{grid-template-columns:1fr 1fr;overflow:visible;border:0;border-bottom:1px solid var(--line)}
 #list{border:0}
 #ed{display:none;padding:16px}
 body.edit #ed,body.edit #back{display:block}
@@ -172,11 +181,30 @@ const fill=(text,v)=>text.replace(/\[(?!\?\])([^\]]+)\]/g,(m,k)=>v[k]?.trim()||m
 function base(){let i=0;return BASE.replace(/\[[^\]]+\]/g,m=>prof[i++]?.trim().replace(/\.$/,'')||m)}
 const own=()=>fill(cur.x,vals[cur.id]);
 const full=()=>ctx?base()+'\n\n'+own():own();
+const CAT_SVG=[
+ // Captación: diana con pin blush/pistacho
+ '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="14" cy="18" r="9" stroke="currentColor" stroke-width="2.4"/><circle cx="14" cy="18" r="4.6" stroke="#839958" stroke-width="2.4"/><circle cx="14" cy="18" r="1.8" fill="#F98093"/><path d="M19 13 27 5M22.5 5H27v4.5" stroke="#F98093" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ // Precio y análisis: barras pistacho/blush
+ '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 27h22" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><rect x="7" y="17" width="4.6" height="8" rx="1.6" fill="#839958"/><rect x="14" y="11" width="4.6" height="14" rx="1.6" fill="#F98093"/><rect x="21" y="6" width="4.6" height="19" rx="1.6" fill="currentColor"/></svg>',
+ // Ventas: techo de casa estilo logo + palomita
+ '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M4 15 16 5l12 10" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 14v12h16V14" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="m12 20 3 3 5.5-6" stroke="#F98093" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ // Rentas: llave
+ '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2.6"/><path d="m15.8 15.8 10 10M22 22l3.4-3.4M18.6 18.6l3-3" stroke="#F98093" stroke-width="2.8" stroke-linecap="round"/><circle cx="11" cy="11" r="2" fill="#839958"/></svg>',
+ // Seguimiento: burbuja con pin
+ '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 6h20a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14l-7 6v-6H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="11" cy="13.5" r="1.9" fill="#839958"/><circle cx="16.5" cy="13.5" r="1.9" fill="#F98093"/><circle cx="22" cy="13.5" r="1.9" fill="currentColor"/></svg>',
+ // Contenido y LinkedIn: hojas apiladas
+ '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="10" y="4" width="16" height="20" rx="3" stroke="#839958" stroke-width="2.4"/><rect x="5" y="9" width="16" height="20" rx="3" style="fill:var(--card)" stroke="currentColor" stroke-width="2.4"/><path d="M9.5 16h7M9.5 20.5h7" stroke="#F98093" stroke-width="2.6" stroke-linecap="round"/></svg>',
+ // Favoritos: estrella blush
+ '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="m16 4 3.7 7.6 8.3 1.2-6 5.9 1.4 8.3L16 23.1 8.6 27l1.4-8.3-6-5.9 8.3-1.2Z" fill="#F98093" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+];
 function renderNav(){
-  const AICO=['🎯','📊','🤝','🔑','📲','📣'];
-  const names=[...DATA.map((a,i)=>[i,(AICO[i]||'•')+' '+(i+1)+'. '+a.n]),['fav','★ Favoritos ('+fav.length+')']];
-  $('#nav').replaceChildren(...names.map(([k,n])=>{
-    const b=el('button',{textContent:n,onclick:()=>{area=k;$('#q').value='';document.body.classList.remove('edit');renderNav();renderList()}});
+  const cats=[...DATA.map((a,i)=>({k:i,n:a.n,c:a.t.length,ico:CAT_SVG[i]})),{k:'fav',n:'Favoritos',c:fav.length,ico:CAT_SVG[6]}];
+  $('#nav').replaceChildren(...cats.map(({k,n,c,ico})=>{
+    const b=el('button',{type:'button',onclick:()=>{area=k;$('#q').value='';document.body.classList.remove('edit');renderNav();renderList()}});
+    b.innerHTML='<span class="cat-ico">'+ico+'</span><span class="cat-txt"><b></b><small></small></span>';
+    b.querySelector('b').textContent=n;
+    b.querySelector('small').textContent=c+(c===1?' plantilla':' plantillas');
+    b.setAttribute('aria-label',n+', '+c+(c===1?' plantilla':' plantillas'));
     b.setAttribute('aria-current',k===area&&!$('#q').value);return b}));
 }
 function renderList(){
