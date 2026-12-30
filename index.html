@@ -242,12 +242,12 @@ if(user&&pulledFor!==user.id){pulledFor=user.id;await pullCloud()}
 if(!user){pulledFor=null;setSync('')}
 render();
 }
-const ICONS={inicio:'🏠',contactos:'👥',propiedades:'🏡',visitas:'👀',ofertas:'🤝',rentas:'🔑',pagos:'💰',tareas:'✅',agenda:'📅',gastos:'🧾'};
+const ICONS={inicio:'🏠',contactos:'👥',propiedades:'🏡',visitas:'👀',ofertas:'🤝',rentas:'🔑',pagos:'💰',tareas:'✅',agenda:'📅',gastos:'🧾',plantillas:'📋'};
 function render(){
 $('#salirBtn').hidden=!sessionUser;
 if(!authChecked){$('#nav').replaceChildren();$('#m').replaceChildren(el('div',{className:'card auth'},el('h3',{textContent:'Cargando…'})));return}
 if(!sessionUser){$('#nav').replaceChildren();$('#m').replaceChildren(...authView());return}
-$('#nav').replaceChildren(...['inicio','contactos','propiedades','visitas','ofertas','rentas','pagos','tareas','agenda','gastos'].map(k=>{const b=el('button',{onclick:()=>{view=k;q='';render()}},el('span',{className:'ico',textContent:ICONS[k]||'•'}),el('span',{textContent:S[k]?.[0]||(k==='agenda'?'Agenda':'Inicio')}));b.setAttribute('aria-current',k===view);return b}));
+$('#nav').replaceChildren(...['inicio','contactos','propiedades','visitas','ofertas','rentas','pagos','tareas','agenda','gastos','plantillas'].map(k=>{const b=el('button',{onclick:()=>{if(k==='plantillas'){location.href='plantillas.html';return}view=k;q='';render()}},el('span',{className:'ico',textContent:ICONS[k]||'•'}),el('span',{textContent:S[k]?.[0]||(k==='agenda'?'Agenda':k==='plantillas'?'Plantillas':'Inicio')}));b.setAttribute('aria-current',k===view);return b}));
 $('#m').replaceChildren(...(view==='inicio'?home():view==='agenda'?agenda():list(view)))}
 $('#salirBtn').addEventListener('click',async()=>{if(sb)await sb.auth.signOut()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&sessionUser)pushCloud()});
