@@ -83,7 +83,7 @@ body.edit nav,body.edit #list{display:none}
 <h1>BrokIA · 48 plantillas para asesores inmobiliarios</h1>
 <input id="q" type="search" placeholder="Buscar en las 48 plantillas" aria-label="Buscar plantillas">
 <button id="perfil">Mi perfil</button>
-<button id="coloresBtn" type="button">🎨 Colores</button>
+<button id="coloresBtn" type="button">Tema</button>
 </header>
 <p class="aviso"><b>No ingreses datos personales sensibles</b> (CURP, INE, datos bancarios, domicilios de clientes). Usa iniciales o nombres ficticios. Revisa precios, documentos y requisitos legales con tu notario o abogado. Los precios son orientativos; el avalúo formal lo hace un valuador.</p>
 <p id="syncEstado" aria-live="polite" style="margin:8px 16px 0;font-size:12.5px;color:var(--mut);text-align:right;min-height:18px"></p>
@@ -220,8 +220,8 @@ $('#perfil').onclick=()=>{prof.forEach((x,i)=>$('#p'+i).value=x);$('#dlg').showM
 $('#dlg form').onsubmit=()=>{prof=[0,1,2,3,4].map(i=>$('#p'+i).value);save('prof',prof);scheduleCloud();preview();toast('Perfil guardado')};
 renderNav();renderList();renderEd();
 </script>
-<dialog id="dlgColores" aria-label="Elegir colores">
-<h3>🎨 Colores</h3>
+<dialog id="dlgColores" aria-label="Elegir tema">
+<h3>Tema</h3>
 <button type="button" class="tema-op" data-tema="pistacho">Pistacho<span class="muestras"><i style="background:#F7F4D5"></i><i style="background:#839958"></i><i style="background:#F98093"></i></span></button>
 <button type="button" class="tema-op" data-tema="loto">Loto<span class="muestras"><i style="background:#fff0f3"></i><i style="background:#F98093"></i><i style="background:#839958"></i></span></button>
 <button type="button" class="tema-op" data-tema="bosque">Bosque<span class="muestras"><i style="background:#0A3323"></i><i style="background:#839958"></i><i style="background:#F98093"></i></span></button>
