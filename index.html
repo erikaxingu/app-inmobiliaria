@@ -1,5 +1,5 @@
 <!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mi cartera inmobiliaria | InterData.mx</title><meta name="description" content="Tu cartera inmobiliaria en orden: contactos, propiedades, visitas, ofertas, rentas, cobranza, agenda y respaldo en la nube."><meta property="og:type" content="website"><meta property="og:site_name" content="Mi cartera inmobiliaria | InterData.mx"><meta property="og:title" content="Mi cartera inmobiliaria | InterData.mx"><meta property="og:description" content="Tu cartera inmobiliaria en orden: contactos, propiedades, visitas, ofertas, rentas, cobranza, agenda y respaldo en la nube."><meta property="og:url" content="https://app-inmobiliaria-01b.pages.dev/"><meta property="og:locale" content="es_MX"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Mi cartera inmobiliaria | InterData.mx"><meta name="twitter:description" content="Tu cartera inmobiliaria en orden: contactos, propiedades, visitas, ofertas, rentas, cobranza, agenda y respaldo en la nube.">
+<title>BrokIA · Hecho por AppIA</title><meta name="description" content="BrokIA: tu cartera inmobiliaria en orden — contactos, propiedades, visitas, ofertas, rentas, cobranza, agenda y respaldo en la nube. Hecho por AppIA."><meta property="og:type" content="website"><meta property="og:site_name" content="BrokIA · Hecho por AppIA"><meta property="og:title" content="BrokIA · Hecho por AppIA"><meta property="og:description" content="BrokIA: tu cartera inmobiliaria en orden — contactos, propiedades, visitas, ofertas, rentas, cobranza, agenda y respaldo en la nube. Hecho por AppIA."><meta property="og:url" content="https://app-inmobiliaria-01b.pages.dev/"><meta property="og:locale" content="es_MX"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="BrokIA · Hecho por AppIA"><meta name="twitter:description" content="BrokIA: tu cartera inmobiliaria en orden — contactos, propiedades, visitas, ofertas, rentas, cobranza, agenda y respaldo en la nube. Hecho por AppIA.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -59,11 +59,11 @@ footer a{color:var(--link);font-weight:800}
 .calhead b{font-family:Fraunces,Georgia,serif;font-size:20px;text-transform:capitalize}
 @media(max-width:560px){nav{grid-template-columns:repeat(3,1fr)}header{font-size:22px}}
 </style></head><body>
-<header><span class="titulo">Mi cartera inmobiliaria</span><button id="coloresBtn" type="button">🎨 Colores</button><button id="salirBtn" type="button" hidden>Cerrar sesión</button></header>
+<header><span class="titulo">BrokIA</span><button id="coloresBtn" type="button">🎨 Colores</button><button id="salirBtn" type="button" hidden>Cerrar sesión</button></header>
 <p class="aviso">No captures CURP, INE, datos bancarios ni domicilios de clientes. Valida precios, documentos y requisitos legales con tu notario o abogado. Tus datos se respaldan automáticamente en tu cuenta; también puedes descargar un respaldo cada semana.</p>
 <p class="sync" id="syncEstado" aria-live="polite"></p>
 <nav id="nav"></nav><main id="m"></main>
-<footer>Elaborado por InterData.mx — Guía independiente, no es un producto oficial de Anthropic.<br><a href="plantillas.html">Ver las 48 plantillas</a></footer>
+<footer>BrokIA · Hecho por AppIA — Guía independiente, no es un producto oficial de Anthropic.<br><a href="plantillas.html">Ver las 48 plantillas</a></footer>
 <dialog id="d"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -168,7 +168,7 @@ return [el('div',{className:'kpis'},...k.map(([t,v])=>el('div',{className:'card'
 ...group('Apartados vencidos o por vencer en 7 días','ofertas',open.filter(o=>o.vence&&o.vence<=day(7))),
 el('h3',{textContent:'Respaldo'}),el('div',{className:'acts'},btn('Descargar respaldo',backup,'pri')),
 el('label',{},'Restaurar desde un respaldo',el('input',{type:'file',accept:'.json',onchange:restore}))]}
-function backup(){const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'})),download:'respaldo-inmobiliaria-'+day()+'.json'});a.click()}
+function backup(){const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'})),download:'respaldo-brokia-'+day()+'.json'});a.click()}
 async function restore(e){try{const o=JSON.parse(await e.target.files[0].text());if(!valid(o))throw 0;if(confirm('Esto reemplaza todos los datos actuales. ¿Continuar?')){db=o;locked=false;save();render()}}catch{alert('Ese archivo no es un respaldo válido.')}}
 function list(k){const box=el('div');
 const draw=()=>box.replaceChildren(...db[k].filter(r=>(Object.values(r).join(' ')+' '+rname(r.renta?byId('rentas',r.renta):r)).toLowerCase().includes(q)).map(r=>card(k,r)));
@@ -178,7 +178,7 @@ return [el('div',{className:'acts'},btn('Agregar',()=>{const miss=S[k][1].find((
 const ymd=d=>d.replace(/-/g,''),nextDay=d=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+1);return ymd(x.toLocaleDateString('sv'))};
 function evSpan(e){if(!e.hora)return [ymd(e.fecha),nextDay(e.fecha)];const a=new Date(e.fecha+'T'+e.hora),f=d=>ymd(d.toLocaleDateString('sv'))+'T'+d.toTimeString().slice(0,8).replace(/:/g,'');return [f(a),f(new Date(+a+36e5))]}
 const gcalEv=e=>'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(e.titulo)+'&dates='+evSpan(e).join('/');
-function icsEv(list){if(!list.length)return alert('No hay citas próximas.');const esc=t=>String(t).replace(/([\\;,])/g,'\\$1').replace(/\n/g,'\\n'),stamp=new Date().toISOString().replace(/[-:]|\.\d+/g,'');const ev=list.flatMap(e=>{const [a,b]=evSpan(e),v=e.hora?'':';VALUE=DATE';return ['BEGIN:VEVENT','UID:'+e.id+'@inmobiliaria','DTSTAMP:'+stamp,'DTSTART'+v+':'+a,'DTEND'+v+':'+b,'SUMMARY:'+esc(e.titulo),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Recordatorio','TRIGGER:-PT'+(e.hora?'1H':'6H'),'END:VALARM','END:VEVENT']});el('a',{href:URL.createObjectURL(new Blob([['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Mi cartera inmobiliaria//ES',...ev,'END:VCALENDAR'].join('\r\n')],{type:'text/calendar'})),download:'citas-inmobiliaria.ics'}).click()}
+function icsEv(list){if(!list.length)return alert('No hay citas próximas.');const esc=t=>String(t).replace(/([\\;,])/g,'\\$1').replace(/\n/g,'\\n'),stamp=new Date().toISOString().replace(/[-:]|\.\d+/g,'');const ev=list.flatMap(e=>{const [a,b]=evSpan(e),v=e.hora?'':';VALUE=DATE';return ['BEGIN:VEVENT','UID:'+e.id+'@inmobiliaria','DTSTAMP:'+stamp,'DTSTART'+v+':'+a,'DTEND'+v+':'+b,'SUMMARY:'+esc(e.titulo),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Recordatorio','TRIGGER:-PT'+(e.hora?'1H':'6H'),'END:VALARM','END:VEVENT']});el('a',{href:URL.createObjectURL(new Blob([['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//BrokIA//ES',...ev,'END:VCALENDAR'].join('\r\n')],{type:'text/calendar'})),download:'citas-brokia.ics'}).click()}
 function eventosDia(d){
 const ev=[];
 db.visitas.filter(r=>r.fecha===d).forEach(r=>ev.push({k:'visitas',r,fecha:d,hora:r.hora||'',id:'visita-'+r.id,titulo:'Visita: '+rname(r)}));
@@ -231,7 +231,7 @@ if(!data.session)msg.textContent='Cuenta creada. Revisa tu correo para confirmar
 }
 }catch(err){msg.textContent=err.message||'No se pudo completar.'}
 submit.disabled=false;
-}},el('h3',{textContent:authMode==='login'?'🔐 Iniciar sesión':'🔐 Crear cuenta nueva'}),
+}},el('h3',{textContent:authMode==='login'?'🔐 BrokIA · Iniciar sesión':'🔐 BrokIA · Crear cuenta nueva'}),
 el('label',{},'Correo',email),el('label',{},'Contraseña',pass),
 el('div',{className:'acts'},submit,toggle),msg);
 return [el('div',{className:'card auth'},fm)];
