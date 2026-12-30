@@ -82,7 +82,7 @@ let sessionUser=null,authMode='login',authChecked=false,syncTimer=null,syncing=f
 const C=['cliente','Contacto','cli'],P=['prop','Propiedad','prop'];
 const S={
 contactos:['Contactos',[['nombre','Nombre o alias'],['tel','WhatsApp (10 dígitos)','tel'],['tipo','Tipo',['Comprador','Propietario','Inquilino','Inversionista']],['etapa','Etapa',['Prospecto','En proceso','Cliente','Inactivo']],['interes','Interés (1 frío, 3 caliente)',['1','2','3']],['presupuesto','Presupuesto ($)','number'],['notas','Qué busca y notas','area']]],
-propiedades:['Propiedades',[['nombre','Nombre corto (ej. Casa Norte 3 rec)'],['cliente','Contacto (opcional)','cli'],['operacion','Operación',['Venta','Renta']],['zona','Zona o colonia'],['precio','Precio ($)','number'],['m2','m²','number'],['rec','Recámaras','number'],['estado','Estado',['Disponible','Apartada','Vendida','Rentada','Pausada']],['notas','Notas y documentos pendientes','area']]],
+propiedades:['Propiedades',[['nombre','Nombre corto (ej. Casa Norte 3 rec)'],['cliente','Contacto (opcional)','cli'],['operacion','Operación',['Venta','Renta']],['zona','Zona o colonia'],['precio','Precio ($)','number'],['deposito','Depósito ($ o meses, ej. $21,000 o 1 mes)'],['aval','Aval',['No aplica','Sí']],['poliza','Póliza de garantía',['No aplica','Sí','No']],['m2','m²','number'],['rec','Recámaras','number'],['estado','Estado',['Disponible','Apartada','Vendida','Rentada','Pausada']],['notas','Notas y documentos pendientes','area']]],
 visitas:['Visitas',[P,C,['fecha','Fecha','date'],['hora','Hora','time'],['estado','Estado',['Agendada','Realizada','No asistió','Cancelada']],['notas','Comentarios del cliente','area']]],
 ofertas:['Ofertas',[P,C,['monto','Monto ofrecido ($)','number'],['comision','Mi comisión ($)','number'],['fecha','Fecha (actualízala al cerrar)','date'],['vence','Vence el apartado','date'],['estado','Estado',['Presentada','En negociación','Apartado','Cerrada','Rechazada']]]],
 rentas:['Rentas',[P,['cliente','Inquilino','cli'],['monto','Renta mensual ($)','number'],['dia','Día de pago (1 a 31)','number'],['inicio','Inicio','date'],['vence','Fin del contrato','date'],['estado','Estado',['Vigente','Renovada','Terminada']]]],
@@ -162,7 +162,7 @@ if(k==='visitas')return `Hola${n?' '+n:''}, te recuerdo nuestra visita${p?' a '+
 if(k==='tareas')return `Hola${n?' '+n:''}, te recuerdo nuestra cita${r.desc?': '+r.desc.trim():''}${cuando?' '+cuando:''}. ${cierre}`;
 if(k==='ofertas')return `Hola ${n}, te escribo sobre la oferta por ${p}. ¿Podemos revisar el siguiente paso?`;
 if(k==='rentas')return `Hola ${n}, te escribo sobre la renta de ${p}. El contrato termina el ${r.vence}. ¿Platicamos sobre la renovación?`;
-if(k==='propiedades')return `Hola ${n}, te comparto avances sobre ${r.nombre}. ¿Cuándo podemos platicar?`;
+if(k==='propiedades'){const req=r.operacion==='Renta'?['Depósito: '+(r.deposito||'por confirmar'),'Aval: '+(r.aval||'No aplica'),'Póliza de garantía: '+(r.poliza||'No aplica')]:[];return `Hola ${n}, te comparto ${r.nombre}${r.zona?' en '+r.zona:''}${r.precio?' · '+(r.operacion==='Renta'?'Renta ':'Precio ')+money(r.precio)+(r.operacion==='Renta'?'/mes':''):''}.${req.length?'\n\nRequisitos:\n'+req.join('\n'):''}\n\n¿Cuándo podemos platicar?`}
 return `Hola ${n}, te escribo para dar seguimiento. ¿Tienes un momento?`}
 async function comprimirImagen(file){
 if(file.size>20*1024*1024)throw new Error('La imagen es muy pesada (máximo 20 MB). Elige otra más ligera.');
@@ -191,12 +191,13 @@ if(i.tagName==='INPUT'){i.type=type||'text';if(type==='number'){i.min=f==='dia'?
 if(r[f]!=null)i.value=r[f];
 i.required=(['nombre','cliente','prop','renta','mes','desc','monto'].includes(f)&&!(k==='propiedades'&&f==='cliente'))||(f==='vence'&&k==='rentas');inputs[f]=i;return el('label',{},label,i)});
 let imagen=k==='propiedades'?(r.imagen||''):'',imgUI='';
+if(k==='propiedades'){const rentaFields=['deposito','aval','poliza'].map(f=>inputs[f].closest('label'));const toggleRenta=()=>{const esRenta=inputs.operacion.value==='Renta';rentaFields.forEach(l=>l.hidden=!esRenta)};inputs.operacion.addEventListener('change',toggleRenta);toggleRenta()}
 if(k==='propiedades'){
 const prev=el('img',{className:'imgPrev',alt:'Foto de la propiedad'}),estado=el('div',{className:'mini'}),file=el('input',{type:'file',accept:'image/*'}),delBtn=btn('Borrar foto',()=>{imagen='';pinta()});delBtn.type='button';
 function pinta(){prev.src=imagen||'';prev.hidden=!imagen;delBtn.hidden=!imagen;estado.textContent=imagen?('Foto lista · '+Math.round(imagen.length*3/4/1024)+' KB · se guarda en la nube al tocar Guardar. Para reemplazarla, elige otra imagen.'):'Sin foto. Sube 1 imagen libre desde tu galería o cámara.'}
 file.onchange=async()=>{const f=file.files[0];file.value='';if(!f)return;if(!f.type.startsWith('image/'))return alert('Elige una imagen válida.');estado.textContent='Comprimiendo foto…';try{imagen=await comprimirImagen(f);pinta()}catch(e){alert(e.message||'No se pudo procesar la imagen.');pinta()}};
 imgUI=el('div',{className:'imgBox'},el('b',{textContent:'Foto de la propiedad (máximo 1)'}),prev,file,estado,el('div',{className:'acts'},delBtn));pinta()}
-const fm=el('form',{onsubmit:e=>{e.preventDefault();const n={...r,id:r.id||nuevoId()};for(const f in inputs)n[f]=inputs[f].value.trim();if(k==='propiedades'){if(imagen)n.imagen=imagen;else delete n.imagen}
+const fm=el('form',{onsubmit:e=>{e.preventDefault();const n={...r,id:r.id||nuevoId()};for(const f in inputs)n[f]=inputs[f].value.trim();if(k==='propiedades'){if(imagen)n.imagen=imagen;else delete n.imagen;if(n.operacion!=='Renta'){delete n.deposito;delete n.aval;delete n.poliza}}
 for(const [f,label,type] of S[k][1]){const v=n[f];if(type==='number'&&v!==''&&(!Number.isFinite(Number(v))||Number(v)<0))return alert(label+': escribe un monto válido, sin negativos.');if(f==='dia'&&v!==''&&(!Number.isInteger(Number(v))||Number(v)<1||Number(v)>31))return alert('El día de pago debe estar entre 1 y 31.');if(type==='date'&&v&&Number.isNaN(Date.parse(v+'T12:00')))return alert(label+': fecha no válida.');if(f==='tel'&&v&&v.replace(/\D/g,'').length!==10)return alert('El WhatsApp debe tener 10 dígitos.');if(type==='month'&&v&&!/^\d{4}-\d{2}$/.test(v))return alert('Elige un mes válido.')}
 if(n.inicio&&n.vence&&n.vence<n.inicio)return alert('La fecha de fin no puede ser anterior al inicio.');
 if(k==='pagos'&&db.pagos.some(x=>x.id!==n.id&&x.renta===n.renta&&x.mes===n.mes))return alert('Ya existe una cobranza de esa renta para ese mes. Edita ese registro en Cobranza para no duplicarlo.');
@@ -220,7 +221,7 @@ if(existente){existente.monto=r.monto;existente.fecha=day()}else db.pagos.push({
 save();view='pagos';q='';render();clearTimeout(syncTimer);pushCloud()}
 function card(k,r){const c=k==='contactos'?r:cli(r.cliente);
 const title=k==='contactos'||k==='propiedades'?r.nombre:k==='pagos'?rname(byId('rentas',r.renta)):r.prop?rname(r):r.desc;
-const lines=S[k][1].filter(([f])=>!['cliente','nombre','prop','renta','imagen'].includes(f)&&r[f]).map(([f,l])=>el('div',{textContent:l.replace(' ($)','')+': '+(MONEY.includes(f)?money(r[f]):r[f])}));
+const lines=S[k][1].filter(([f])=>!['cliente','nombre','prop','renta','imagen'].includes(f)&&r[f]&&!(k==='propiedades'&&r.operacion!=='Renta'&&['deposito','aval','poliza'].includes(f))).map(([f,l])=>el('div',{textContent:l.replace(' ($)','')+': '+(MONEY.includes(f)?money(r[f]):r[f])}));
 if(k==='propiedades'&&c)lines.unshift(el('div',{textContent:'Contacto: '+c.nombre}));
 if(k==='tareas'&&c)lines.unshift(el('div',{textContent:'Contacto: '+c.nombre}));
 if(k==='rentas'&&r.estado==='Vigente')lines.push(el('div',{textContent:'Pago de este mes: '+(paid(r)?'Registrado en Cobranza ✓':'Pendiente')}));
