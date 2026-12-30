@@ -86,12 +86,13 @@ body.edit nav,body.edit #list{display:none}
 <button id="coloresBtn" type="button">🎨 Colores</button>
 </header>
 <p class="aviso"><b>No ingreses datos personales sensibles</b> (CURP, INE, datos bancarios, domicilios de clientes). Usa iniciales o nombres ficticios. Revisa precios, documentos y requisitos legales con tu notario o abogado. Los precios son orientativos; el avalúo formal lo hace un valuador.</p>
+<p id="syncEstado" aria-live="polite" style="margin:8px 16px 0;font-size:12.5px;color:var(--mut);text-align:right;min-height:18px"></p>
 <main><nav id="nav" aria-label="Áreas"></nav><section id="list"></section><section id="ed"></section></main>
 <footer>AppIA - 2026 — Guía independiente, no es un producto oficial de Anthropic.</footer>
 <dialog id="dlg">
 <form method="dialog">
 <h2>Mi perfil</h2>
-<p class="mut">Se guarda solo en este navegador.</p>
+<p class="mut">Se guarda automáticamente en tu cuenta BrokIA.</p>
 <label>Ciudad y país<input id="p0"></label>
 <label>Inmobiliaria o forma independiente<input id="p1"></label>
 <label>Tipo de propiedades<input id="p2" placeholder="Casas, departamentos, terrenos, locales"></label>
@@ -101,6 +102,7 @@ body.edit nav,body.edit #list{display:none}
 </form>
 </dialog>
 <div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const DATA=[{"n": "Captación", "t": [["Prospección", "Arma un plan de prospección de 30 días para captar propiedades en [colonia o zona]. Mi capacidad: [contactos por semana]. Canales (recorridos, vecinos, redes, referidos, letreros), mensajes, metas diarias y cómo registrar resultados."], ["Base dormida", "Tengo esta lista de contactos a los que no he vuelto a llamar: [datos sin información sensible]. Diseña una campaña de reactivación con 3 mensajes por WhatsApp, un motivo para escribir (cambios en el mercado, interesados en su zona) y criterios para decidir a quién llamar primero."], ["Guion de llamada", "Escribe un guion para llamar a un propietario que anunció su propiedad por su cuenta. Apertura respetuosa, 3 preguntas de descubrimiento, cómo explicar mi valor sin presionar, cierre con una cita para visitar la propiedad y cómo despedirme si no le interesa."], ["Carpeta de la propiedad", "Arma la lista de documentos y datos que necesito del propietario para captar [tipo de propiedad]: escrituras, predial, servicios, gravámenes, cuotas de mantenimiento (si aplica) y datos de contacto. Explica para qué sirve cada uno y cómo pedirlos por WhatsApp. Aclara que la revisión legal le corresponde a un abogado o notario."], ["Objeciones", "Dame respuestas a estas objeciones de propietarios: \"cobran mucha comisión\", \"yo lo vendo solo\", \"mi vecino dice que vale más\", \"ya lo tiene otra inmobiliaria\", [otras]. Para cada una: qué hay detrás, una respuesta empática, una pregunta para continuar y un ejemplo breve."], ["Exclusiva", "Prepara la conversación para que un propietario me firme la exclusiva por [plazo]. Beneficios reales para él, plan de trabajo que le voy a mostrar, cómo manejar el miedo a \"amarrarse\" y un mensaje de seguimiento. No prometas plazos ni precios de venta."], ["Referidos", "Diseña un sistema de referidos para pedir recomendaciones a mis clientes y a los vecinos de la zona. Cuándo pedirlas, mensaje por WhatsApp, cómo agradecer (cumpliendo la normativa aplicable) y cómo registrar cada referido."], ["Seguimiento", "Arma la secuencia de seguimiento para propietarios que dijeron \"lo voy a pensar\": 5 mensajes en 21 días, cada uno con un motivo distinto (resultados de la zona, propiedades vendidas, consejos para preparar la casa). Sin presionar y con criterio para cerrar el caso."]]}, {"n": "Precio y análisis", "t": [["Comparables", "Con estas propiedades similares de la zona: [datos de cada una: precio, m², recámaras, estado, tiempo en el mercado], arma una tabla de comparables y calcula el precio por m². Dime cuáles son realmente comparables, cuáles descartarías y por qué. No uses datos que no te pasé."], ["Análisis de mercado", "Con estos datos de [zona]: [datos], arma un análisis de mercado sencillo: oferta, rango de precios, tiempos de venta o renta y qué tipo de propiedad se mueve más. Marca qué datos faltan para sacar conclusiones y qué es solo suposición."], ["Informe de precio", "Redacta el informe de precio sugerido para [propiedad] con esta información: [comparables y características]. Estructura: resumen, comparables, rango de precio sugerido, factores a favor y en contra. Aclara que es una opinión de valor y no un avalúo formal."], ["Estrategia", "Arma la estrategia de venta o renta para [propiedad]: precio de salida, canales, calendario de las primeras 4 semanas, cuándo revisar resultados y qué hacer si no hay interesados."], ["Ajuste de precio", "La propiedad lleva [tiempo] publicada con [visitas, contactos, ofertas]. Ayúdame a explicarle al propietario por qué conviene ajustar el precio o cambiar la estrategia: diagnóstico, opciones con pros y contras y un mensaje empático para plantearlo."], ["Oferta de zona", "Con la información de propiedades en venta y rentadas recientemente en [zona]: [datos], resume qué hay disponible y cómo compite la mía. Preséntalo en una tabla sencilla para mostrársela al propietario."], ["Ficha técnica", "Con estos datos de la propiedad: [datos], redacta la ficha técnica: descripción, características, ubicación, servicios, estado, precio y condiciones. No inventes nada y marca con [?] lo que falte confirmar."], ["Reporte al dueño", "Redacta el reporte semanal para el propietario de [propiedad] con estos datos: [visitas, consultas, comentarios de los interesados, ofertas]. Lenguaje claro, resultados, aprendizajes y recomendaciones para la siguiente semana."]]}, {"n": "Ventas", "t": [["Perfil del comprador", "Ayúdame a entender a este comprador con lo que me contó: [necesidades, presupuesto, forma de pago, urgencia]. Define qué busca de verdad, qué es indispensable y qué es negociable, y arma 8 preguntas para completar su perfil."], ["Visitas", "Arma el plan para agendar y organizar las visitas de [cliente] a [propiedades]. Orden recomendado, ruta, tiempos, qué enviar antes y cómo preparar cada visita. Mensajes listos para WhatsApp."], ["Guion de visita", "Escribe un guion para mostrar [propiedad] a [perfil del comprador]. Qué destacar en cada espacio, preguntas para medir el interés, cómo responder dudas sin inventar datos y cómo cerrar la visita con una próxima acción."], ["Notas", "Convierte estas notas de la visita: [notas] en un resumen para el CRM: reacción del cliente, ventajas que vio, objeciones, nivel de interés (1 a 3) y siguiente paso con fecha."], ["Oferta", "Ayúdame a preparar a un comprador para hacer una oferta por [propiedad], que pide [precio]. Qué factores considerar, cómo fundamentarla con comparables, qué condiciones incluir y cómo presentarla al propietario. La revisión legal le corresponde a un abogado."], ["Negociación", "Prepara la negociación entre comprador y vendedor: [posturas de cada uno]. Identifica los intereses detrás de cada postura, opciones para acercarlas, qué conceder y qué no, y los mensajes para cada parte."], ["Apartado", "Arma el paso a paso del apartado de [propiedad]: qué datos pedir, qué explicar sobre monto, plazo y condiciones, qué se firma y qué debe revisar un abogado o notario. Redáctalo en lenguaje sencillo para el cliente."], ["Posventa", "Escribe la secuencia de posventa tras la entrega o escrituración: felicitación, solicitud de referidos y testimonio, recordatorio de trámites pendientes y contacto a los 3, 6 y 12 meses."]]}, {"n": "Rentas", "t": [["Publicación", "Con estos datos de la propiedad en renta: [datos], escribe 3 versiones del anuncio (portal, redes y WhatsApp), con título, descripción, requisitos y condiciones. Sin inventar nada y sin lenguaje que discrimine a posibles inquilinos."], ["Filtro de inquilinos", "Diseña el proceso de filtro de inquilinos: preguntas de la primera llamada, documentos a pedir, cómo verificar ingresos y referencias respetando su privacidad, y criterios claros y justos para aceptar o rechazar."], ["Visitas", "Arma el flujo para agendar visitas de renta: mensaje inicial, preguntas previas, horarios, recordatorios y qué hacer si no se presentan. Textos listos para WhatsApp."], ["Garantías", "Explícame en lenguaje sencillo las opciones de garantía en una renta en [ciudad]: depósito, fiador, obligado solidario, póliza jurídica u otras. Ventajas y riesgos para el propietario y para el inquilino. Aclara que debo validarlo con un abogado."], ["Contrato", "Prepara un borrador de contrato de arrendamiento para [tipo de inmueble] con esta información: [datos]. Cláusulas comunes, qué datos completar y qué puntos revisar. Es solo un borrador: debe revisarlo un abogado antes de usarse."], ["Cobranza", "Arma el sistema de cobranza de rentas: recordatorios antes y después del vencimiento, mensajes por etapa de retraso, cómo registrar pagos y cuándo escalar el caso. Mensajes de WhatsApp firmes y respetuosos."], ["Reclamos", "El inquilino reporta [problema: fuga, ruido, mantenimiento]. Ayúdame a ordenar el caso: qué dice el contrato, a quién le toca resolverlo, mensaje al inquilino, mensaje al propietario y seguimiento con fechas."], ["Renovación", "Prepara la renovación del contrato de [inquilino], que vence en [fecha]. Mensaje de aviso, cómo proponer un incremento con fundamento (comparables y [índice aplicable]) y cómo negociar si el inquilino duda. Revisión final con un abogado."]]}, {"n": "Seguimiento", "t": [["Respuesta 24/7", "Escribe respuestas automáticas para consultas fuera de horario: saludo, qué datos pedir según el motivo (comprar, rentar, vender, visitar), tiempo de respuesta esperado y cómo agendar. Máximo 60 palabras cada una."], ["Calificador", "Arma un sistema para calificar prospectos de 1 a 3 (frío, tibio, caliente) para [compra, renta o venta]. Preguntas clave (presupuesto, forma de pago, urgencia, zona), criterios de puntaje y qué acción corresponde a cada nivel."], ["WhatsApp", "Escribe plantillas de WhatsApp para: primer contacto, envío de fichas, confirmación de visita, seguimiento después de la visita y agradecimiento. Cortas, cálidas y con una sola petición por mensaje."], ["Recordatorios", "Arma un calendario de recordatorios para clientes en proceso: visitas, documentos pendientes, fechas de firma y vencimientos de apartados. Mensajes para cada uno y cuántos días antes enviarlos."], ["Reactivación", "Escribe 4 mensajes para reactivar a un prospecto que dejó de responder hace [tiempo]. Distintos motivos para escribir (nuevas propiedades, cambios de precio, novedades de la zona), sin presionar y dejando la puerta abierta."], ["CRM", "Diseña las etapas y los campos de un CRM sencillo para mi trabajo en [herramienta u hoja de cálculo]. Etapas del embudo para compradores, vendedores y rentas, datos mínimos por contacto (evitando datos sensibles innecesarios) y reglas de actualización."], ["Alertas", "Define las alertas que debería tener mi seguimiento: prospectos sin respuesta, visitas sin retroalimentación, propietarios sin reporte semanal y apartados por vencer. Para cada una: cuándo se dispara y qué mensaje enviar."], ["Historial", "Resume esta conversación con el cliente: [texto sin datos sensibles] en una nota de CRM: qué busca, lo acordado, objeciones, próxima acción y fecha. Máximo 80 palabras."]]}, {"n": "Contenido y LinkedIn", "t": [["Perfil", "Optimiza mi perfil de LinkedIn como asesor inmobiliario. Te paso el actual: [texto]. Reescribe titular, \"Acerca de\" y experiencia para [cliente ideal: compradores, propietarios, inversionistas], con palabras clave y sin frases vacías."], ["Ganchos", "Dame 15 ganchos de primera línea para publicaciones sobre [tema inmobiliario], para [público]. Mezcla preguntas, historias, datos y errores comunes. Evita el clickbait y las promesas de ganancias garantizadas."], ["Publicaciones", "Escribe una publicación de LinkedIn sobre [tema], de 150 a 200 palabras, con gancho, idea central, ejemplo concreto y cierre con una pregunta. Tono: [voz]. Sin exceso de hashtags."], ["Carruseles", "Arma un carrusel de 8 láminas sobre [tema, por ejemplo \"errores al vender tu casa\"]. Título corto y texto de máximo 25 palabras por lámina. La primera es el gancho y la última, el llamado a la acción."], ["Reels", "Escribe 3 guiones de reel de 30 segundos para mostrar [propiedad o tema]. Gancho de 3 segundos, recorrido o desarrollo, cierre, indicaciones de plano y texto en pantalla. Que se puedan grabar con el celular."], ["Calendario", "Arma un calendario de contenido de 4 semanas para [objetivo], con 3 publicaciones por semana. Mezcla propiedades, educación, casos de clientes y la zona. Tabla con fecha, formato, tema y llamado a la acción."], ["Reciclador", "Convierte este contenido: [texto o publicación que funcionó] en 5 piezas nuevas: una publicación, un carrusel, un guion de reel, un mensaje de WhatsApp y un correo corto. Mantén la idea y cambia el ángulo."], ["Métricas", "Analiza las métricas de mis últimas publicaciones: [datos]. Qué temas y formatos funcionaron, cuáles no, hipótesis de por qué y qué probar en las próximas 2 semanas. Aclara qué conclusiones son débiles por tener pocos datos."]]}];
 const BASE="Eres mi asistente de un asesor inmobiliario en [ciudad y país]. Trabajo en [inmobiliaria o de forma independiente], vendo y rento [tipo de propiedades: casas, departamentos, terrenos, locales] en [zonas] y mi cliente típico es [descripción]. Habla en español de México, claro y sin tecnicismos. Si te falta información, pregúntame antes de responder. Nunca inventes datos de una propiedad, precios, cifras de mercado ni requisitos legales: si no estás seguro, avísame para que lo verifique.";
@@ -110,6 +112,52 @@ const save=(k,v)=>{try{localStorage.setItem('inmo48_'+k,JSON.stringify(v))}catch
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const ALL=DATA.flatMap((a,i)=>a.t.map(([n,x],j)=>({id:i+'-'+j,a:i,area:a.n,n,x})));
 let area=0,cur=ALL[0],fav=load('fav',[]),prof=load('prof',['','','','','']),ctx=load('ctx',true),vals={},timer;
+const SB_URL='https://zyqpdvktmkwxwnrlsdkz.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp5cXBkdmt0bWt3eHducmxzZGt6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NjA0NjUsImV4cCI6MjExNDEzNjQ2NX0._-sVyBGjlvqU6nRmJ3WfM2HBz_nOYRuxMIZDTVCb2Ss';
+const sb=window.supabase?supabase.createClient(SB_URL,SB_KEY):null;
+let cloudUser=null,cloudTimer=null,cloudBusy=false,cloudQueued=false,cloudRetry=5000,cloudDirty=false;
+const setSync=t=>{const e=$('#syncEstado');if(e)e.textContent=t};
+function scheduleCloud(){cloudDirty=true;if(!cloudUser){setSync('Inicia sesión en BrokIA para guardar en la nube');return}if(!sb||!navigator.onLine){setSync('Sin conexión · se guardará al volver internet');return}setSync('Guardando…');clearTimeout(cloudTimer);cloudTimer=setTimeout(pushPrefs,800)}
+async function pushPrefs(){
+ if(!cloudUser||!sb)return;
+ if(!navigator.onLine){setSync('Sin conexión · se guardará al volver internet');return}
+ if(cloudBusy){cloudQueued=true;return}
+ cloudBusy=true;setSync('Guardando…');
+ try{
+  const {data,error}=await sb.from('inmo_backups').select('payload').eq('user_id',cloudUser.id).maybeSingle();
+  if(error)throw error;
+  const payload=(data&&data.payload&&typeof data.payload==='object')?data.payload:{contactos:[],propiedades:[],visitas:[],ofertas:[],rentas:[],pagos:[],tareas:[],gastos:[]};
+  payload.prefs={...(payload.prefs||{}),tema:document.documentElement.dataset.tema||'pistacho',plantillas:{fav,prof,ctx}};
+  const {error:e2}=await sb.from('inmo_backups').upsert({user_id:cloudUser.id,payload,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  if(e2)throw e2;
+  cloudDirty=false;cloudRetry=5000;setSync('Guardado en la nube ✓ · '+new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}));
+ }catch(err){console.warn('Guardado plantillas:',err?.message||err);
+  if(!navigator.onLine)setSync('Sin conexión · se guardará al volver internet');
+  else{setSync('Sin conexión con la nube · reintentando…');clearTimeout(cloudTimer);cloudTimer=setTimeout(pushPrefs,cloudRetry);cloudRetry=Math.min(cloudRetry*2,30000)}}
+ cloudBusy=false;
+ if(cloudQueued){cloudQueued=false;scheduleCloud()}
+}
+async function pullPrefs(){
+ if(!cloudUser||!sb)return;
+ if(!navigator.onLine){setSync('Sin conexión · se muestran tus datos de este teléfono');return}
+ try{
+  const {data,error}=await sb.from('inmo_backups').select('payload').eq('user_id',cloudUser.id).maybeSingle();
+  if(error)throw error;
+  const pl=data?.payload?.prefs?.plantillas;
+  if(pl&&(Array.isArray(pl.fav)||Array.isArray(pl.prof))){
+    if(Array.isArray(pl.fav)){fav=pl.fav;save('fav',fav)}
+    if(Array.isArray(pl.prof)){prof=pl.prof;save('prof',prof)}
+    if(typeof pl.ctx==='boolean'){ctx=pl.ctx;save('ctx',ctx)}
+    const t=data.payload.prefs.tema;if(['pistacho','loto','bosque'].includes(t)){document.documentElement.dataset.tema=t;try{localStorage.setItem('appinmo_tema',t)}catch{}}
+    renderNav();renderList();renderEd();setSync('Guardado en la nube ✓');
+  }else if(fav.length||prof.some(x=>x)){scheduleCloud()}
+  else setSync('Guardado en la nube ✓');
+ }catch(err){console.warn('Descarga plantillas:',err?.message||err);setSync('Sin conexión con la nube · se muestran tus datos de este teléfono')}
+}
+window.addEventListener('online',()=>{cloudRetry=5000;if(cloudDirty)scheduleCloud()});
+window.addEventListener('offline',()=>{if(cloudUser)setSync('Sin conexión · se guardará al volver internet')});
+window.__brokiaTema=()=>scheduleCloud();
+(async()=>{if(!sb){setSync('Sin conexión con la nube');return}const {data:{session}}=await sb.auth.getSession();cloudUser=session?.user||null;if(cloudUser)await pullPrefs();else setSync('Inicia sesión en BrokIA para guardar en la nube')})();
+
 function toast(m){$('#toast').textContent=m;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',2600)}
 function el(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
 const fill=(text,v)=>text.replace(/\[(?!\?\])([^\]]+)\]/g,(m,k)=>v[k]?.trim()||m);
@@ -129,7 +177,7 @@ function renderList(){
   const rows=items.map(t=>{
     const on=fav.includes(t.id);
     const open=el('button',{className:'t',onclick:()=>{cur=t;document.body.classList.add('edit');renderList();renderEd();if(innerWidth<=900)scrollTo(0,0)}},el('b',{textContent:t.n}),el('small',{textContent:q||area==='fav'?t.area:t.x.slice(0,55)+'…'}));
-    const star=el('button',{className:'star',textContent:on?'★':'☆',onclick:()=>{fav=on?fav.filter(i=>i!==t.id):[...fav,t.id];save('fav',fav);renderNav();renderList()}});
+    const star=el('button',{className:'star',textContent:on?'★':'☆',onclick:()=>{fav=on?fav.filter(i=>i!==t.id):[...fav,t.id];save('fav',fav);scheduleCloud();renderNav();renderList()}});
     star.setAttribute('aria-label',(on?'Quitar de':'Agregar a')+' favoritos: '+t.n);
     return el('div',{className:'row'+(t===cur?' on':'')},open,star)});
   $('#list').replaceChildren(...(rows.length?rows:[el('p',{className:'mut',textContent:q?'Sin resultados. Prueba con otra palabra.':'Toca ☆ en una plantilla para guardarla aquí.'})]));
@@ -152,7 +200,7 @@ function renderEd(){
     const long=k.length>18||/datos|lista|texto|notas|señales|pega|descripción/i.test(k);
     const i=el(long?'textarea':'input',{value:v[k]||'',placeholder:k,oninput:()=>{v[k]=i.value;preview()}});
     return el('label',{},k[0].toUpperCase()+k.slice(1),i)});
-  const chk=el('input',{type:'checkbox',checked:ctx,onchange:()=>{ctx=chk.checked;save('ctx',ctx);preview()}});
+  const chk=el('input',{type:'checkbox',checked:ctx,onchange:()=>{ctx=chk.checked;save('ctx',ctx);scheduleCloud();preview()}});
   const btn=(textContent,onclick,className='')=>el('button',{textContent,onclick,className});
   $('#ed').replaceChildren(
     el('button',{id:'back',textContent:'Volver a la lista',onclick:()=>document.body.classList.remove('edit')}),
@@ -169,7 +217,7 @@ function renderEd(){
 }
 $('#q').oninput=()=>{document.body.classList.remove('edit');renderNav();renderList()};
 $('#perfil').onclick=()=>{prof.forEach((x,i)=>$('#p'+i).value=x);$('#dlg').showModal()};
-$('#dlg form').onsubmit=()=>{prof=[0,1,2,3,4].map(i=>$('#p'+i).value);save('prof',prof);preview();toast('Perfil guardado')};
+$('#dlg form').onsubmit=()=>{prof=[0,1,2,3,4].map(i=>$('#p'+i).value);save('prof',prof);scheduleCloud();preview();toast('Perfil guardado')};
 renderNav();renderList();renderEd();
 </script>
 <dialog id="dlgColores" aria-label="Elegir colores">
@@ -184,7 +232,7 @@ renderNav();renderList();renderEd();
 const actual=()=>document.documentElement.dataset.tema||'pistacho';
 const marcar=()=>dlg.querySelectorAll('.tema-op').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tema===actual()));
 document.getElementById('coloresBtn').addEventListener('click',()=>{marcar();dlg.showModal()});
-dlg.querySelectorAll('.tema-op').forEach(b=>b.addEventListener('click',()=>{document.documentElement.dataset.tema=b.dataset.tema;try{localStorage.setItem(K,b.dataset.tema)}catch(e){}marcar()}));
+dlg.querySelectorAll('.tema-op').forEach(b=>b.addEventListener('click',()=>{document.documentElement.dataset.tema=b.dataset.tema;try{localStorage.setItem(K,b.dataset.tema)}catch(e){}if(window.__brokiaTema)window.__brokiaTema();marcar()}));
 document.getElementById('coloresCerrar').addEventListener('click',()=>dlg.close());})();
 </script>
 </body>

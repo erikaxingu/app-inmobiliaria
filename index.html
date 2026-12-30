@@ -77,7 +77,7 @@ const cacheKey=uid=>'brokia_cartera_'+uid;
 const SUPABASE_URL='https://zyqpdvktmkwxwnrlsdkz.supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp5cXBkdmt0bWt3eHducmxzZGt6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NjA0NjUsImV4cCI6MjExNDEzNjQ2NX0._-sVyBGjlvqU6nRmJ3WfM2HBz_nOYRuxMIZDTVCb2Ss';
 const sb=window.supabase?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
-let sessionUser=null,authMode='login',authChecked=false,syncTimer=null,syncing=false,syncQueued=false,pulledFor=null,activada=null,venceEn=null,planActiva=null;
+let sessionUser=null,authMode='login',authChecked=false,syncTimer=null,syncing=false,syncQueued=false,pulledFor=null,activada=null,venceEn=null,planActiva=null,syncedAt=null,retryMs=5000;
 const C=['cliente','Contacto','cli'],P=['prop','Propiedad','prop'];
 const S={
 contactos:['Contactos',[['nombre','Nombre o alias'],['tel','WhatsApp (10 dígitos)','tel'],['tipo','Tipo',['Comprador','Propietario','Inquilino','Inversionista']],['etapa','Etapa',['Prospecto','En proceso','Cliente','Inactivo']],['interes','Interés (1 frío, 3 caliente)',['1','2','3']],['presupuesto','Presupuesto ($)','number'],['notas','Qué busca y notas','area']]],
@@ -94,37 +94,51 @@ const rname=r=>(byId('propiedades',r?.prop)?.nombre||'')+' / '+(byId('contactos'
 const opts=t=>db[REF[t]].map(x=>[x.id,t==='renta'?rname(x):x.nombre]);
 let db={},view='inicio',q='',locked=false,localUpdatedAt=null,miResena=null,resenaEditando=false,estrellasSel=0,installPrompt=null;
 const valid=o=>o&&Object.keys(S).every(k=>Array.isArray(o[k]));
-const empty=()=>Object.fromEntries(Object.keys(S).map(k=>[k,[]]));
+const empty=()=>({...Object.fromEntries(Object.keys(S).map(k=>[k,[]])),prefs:{tema:null,plantillas:null}});
+function ensurePrefs(){if(!db.prefs||typeof db.prefs!=='object')db.prefs={tema:null,plantillas:null}}
+function aplicarTema(t){if(!['pistacho','loto','bosque'].includes(t))return;document.documentElement.dataset.tema=t;try{localStorage.setItem('appinmo_tema',t)}catch{}}
 const nuevoId=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,10);
 db=empty(); // Nunca se lee una caché genérica: cada usuaria tiene la suya y se carga tras iniciar sesión.
-function loadLocal(uid){db=empty();localUpdatedAt=null;locked=false;try{const r=localStorage.getItem(cacheKey(uid));if(!r)return;const o=JSON.parse(r);if(!valid(o.datos))throw 0;db=o.datos;localUpdatedAt=o.actualizadoEn||null}catch{db=empty();locked=true;alert('No se pudieron leer tus datos de este navegador. No se guardará nada para no sobrescribirlos.')}}
-function saveLocal(){if(!sessionUser)return;localUpdatedAt=new Date().toISOString();try{localStorage.setItem(cacheKey(sessionUser.id),JSON.stringify({datos:db,actualizadoEn:localUpdatedAt}))}catch{alert('No se pudo guardar. Descarga un respaldo ahora.')}}
+function loadLocal(uid){db=empty();localUpdatedAt=null;syncedAt=null;locked=false;try{const r=localStorage.getItem(cacheKey(uid));if(!r)return;const o=JSON.parse(r);if(!valid(o.datos))throw 0;db=o.datos;ensurePrefs();localUpdatedAt=o.actualizadoEn||null;syncedAt=o.sincronizadoEn||null;if(db.prefs.tema)aplicarTema(db.prefs.tema)}catch{db=empty();locked=true;alert('No se pudieron leer tus datos de este navegador. No se guardará nada para no sobrescribirlos.')}}
+function saveLocal(){if(!sessionUser)return;localUpdatedAt=new Date().toISOString();try{localStorage.setItem(cacheKey(sessionUser.id),JSON.stringify({datos:db,actualizadoEn:localUpdatedAt,sincronizadoEn:syncedAt}))}catch{alert('No se pudo guardar. Descarga un respaldo ahora.')}}
 function save(){if(locked)return;saveLocal();scheduleSync()}
 function setSync(t){const e=$('#syncEstado');if(e)e.textContent=t}
-function scheduleSync(){if(!sessionUser||!sb||accesoVencido())return;clearTimeout(syncTimer);syncTimer=setTimeout(pushCloud,800)}
+const pendiente=()=>localUpdatedAt&&(!syncedAt||localUpdatedAt>syncedAt);
+function scheduleSync(){if(!sessionUser||accesoVencido())return;if(!sb||!navigator.onLine){setSync('Sin conexión · tus cambios están guardados en este teléfono y se subirán al volver internet');return}setSync('Guardando…');clearTimeout(syncTimer);syncTimer=setTimeout(pushCloud,800)}
 async function pushCloud(){
-if(!sessionUser||!sb||locked||accesoVencido())return;
+if(!sessionUser||locked||accesoVencido())return;
+if(!sb||!navigator.onLine){setSync('Sin conexión · tus cambios están guardados en este teléfono y se subirán al volver internet');return}
 if(syncing){syncQueued=true;return}
-syncing=true;
+syncing=true;setSync('Guardando…');
+const stamp=localUpdatedAt||new Date().toISOString(),snapshot=JSON.parse(JSON.stringify(db));
 try{
-const {error}=await sb.from('inmo_backups').upsert({user_id:sessionUser.id,payload:db,updated_at:localUpdatedAt||new Date().toISOString()},{onConflict:'user_id'});
+const {error}=await sb.from('inmo_backups').upsert({user_id:sessionUser.id,payload:snapshot,updated_at:stamp},{onConflict:'user_id'});
 if(error)throw error;
-setSync('Respaldo automático activo · '+new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}));
-}catch(err){console.warn('Respaldo automático:',err?.message||err);setSync('No se pudo respaldar en la nube; tus datos siguen en este navegador.')}
+syncedAt=stamp;retryMs=5000;
+try{localStorage.setItem(cacheKey(sessionUser.id),JSON.stringify({datos:db,actualizadoEn:localUpdatedAt,sincronizadoEn:syncedAt}))}catch{}
+setSync(pendiente()?'Guardando…':'Guardado en la nube ✓ · '+new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}));
+}catch(err){console.warn('Guardado en la nube:',err?.message||err);
+if(!navigator.onLine)setSync('Sin conexión · tus cambios están guardados en este teléfono y se subirán al volver internet');
+else{setSync('Sin conexión con la nube · reintentando…');clearTimeout(syncTimer);syncTimer=setTimeout(pushCloud,retryMs);retryMs=Math.min(retryMs*2,30000)}}
 syncing=false;
-if(syncQueued){syncQueued=false;scheduleSync()}
+if(syncQueued||pendiente()){syncQueued=false;if(navigator.onLine)scheduleSync()}
 }
 async function pullCloud(){
 if(!sessionUser||!sb)return;
+if(!navigator.onLine){setSync('Sin conexión · se muestran tus datos de este teléfono');return}
+setSync('Guardando…');
 try{
 const {data,error}=await sb.from('inmo_backups').select('payload,updated_at').eq('user_id',sessionUser.id).maybeSingle();
 if(error)throw error;
 const cloudAt=data?.updated_at?Date.parse(data.updated_at):0,localAt=localUpdatedAt?Date.parse(localUpdatedAt):0;
-if(data&&valid(data.payload)&&cloudAt>=localAt){db=data.payload;locked=false;localUpdatedAt=data.updated_at;try{localStorage.setItem(cacheKey(sessionUser.id),JSON.stringify({datos:db,actualizadoEn:localUpdatedAt}))}catch{}setSync('Respaldo automático activo')}
-else if(!locked&&Object.values(db).some(a=>a.length)){await pushCloud()}
-else setSync('Respaldo automático activo');
-}catch(err){console.warn('Descarga de respaldo:',err?.message||err);setSync('No se pudo bajar tu respaldo; se muestran solo tus datos de este navegador.')}
+if(data&&valid(data.payload)&&cloudAt>=localAt){db=data.payload;ensurePrefs();locked=false;localUpdatedAt=data.updated_at;syncedAt=data.updated_at;if(db.prefs.tema)aplicarTema(db.prefs.tema);else{db.prefs.tema=document.documentElement.dataset.tema||'pistacho';saveLocal();await pushCloud();return}try{localStorage.setItem(cacheKey(sessionUser.id),JSON.stringify({datos:db,actualizadoEn:localUpdatedAt,sincronizadoEn:syncedAt}))}catch{}setSync('Guardado en la nube ✓')}
+else if(!locked&&(Object.values(db).some(a=>Array.isArray(a)&&a.length)||pendiente())){await pushCloud()}
+else setSync('Guardado en la nube ✓');
+}catch(err){console.warn('Descarga de respaldo:',err?.message||err);setSync(!navigator.onLine?'Sin conexión · se muestran tus datos de este teléfono':'Sin conexión con la nube · se muestran tus datos de este teléfono')}
 }
+window.addEventListener('online',()=>{retryMs=5000;if(sessionUser&&pendiente())scheduleSync();else if(sessionUser)setSync('Guardado en la nube ✓')});
+window.addEventListener('offline',()=>{if(sessionUser)setSync('Sin conexión · tus cambios están guardados en este teléfono y se subirán al volver internet')});
+window.__brokiaTema=t=>{aplicarTema(t);if(sessionUser&&!accesoVencido()&&!locked){ensurePrefs();db.prefs.tema=t;save()}};
 function el(t,p={},...k){const e=Object.assign(document.createElement(t),p);e.append(...k);return e}
 const btn=(t,f,c='')=>el('button',{textContent:t,onclick:f,className:c});
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('sv')};
@@ -180,7 +194,7 @@ return [...trialBanner(),el('div',{className:'kpis'},...k.map(([t,v])=>el('div',
 el('h3',{textContent:'Mi suscripción'}),suscripcionCard(),el('h3',{textContent:'Califica BrokIA'}),resenaCard(),el('h3',{textContent:'Respaldo'}),el('div',{className:'acts'},btn('Descargar respaldo',backup,'pri')),
 el('label',{},'Restaurar desde un respaldo',el('input',{type:'file',accept:'.json',onchange:restore}))]}
 function backup(){const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'})),download:'respaldo-brokia-'+day()+'.json'});a.click()}
-async function restore(e){try{const o=JSON.parse(await e.target.files[0].text());if(!valid(o))throw 0;if(confirm('Esto reemplaza todos los datos actuales. ¿Continuar?')){db=o;locked=false;save();render()}}catch{alert('Ese archivo no es un respaldo válido.')}}
+async function restore(e){try{const o=JSON.parse(await e.target.files[0].text());if(!valid(o))throw 0;if(confirm('Esto reemplaza todos los datos actuales. ¿Continuar?')){db=o;ensurePrefs();locked=false;if(db.prefs.tema)aplicarTema(db.prefs.tema);save();render()}}catch{alert('Ese archivo no es un respaldo válido.')}}
 function list(k){const box=el('div');
 const vacios={contactos:'Agrega tu primera clienta, propietaria o prospecto.',propiedades:'Agrega tu primera propiedad para empezar a darle seguimiento.',visitas:'Agenda tu primera visita.',ofertas:'Registra tu primera oferta.',rentas:'Registra tu primera renta vigente.',pagos:'Aquí verás tu cobranza registrada.',tareas:'Sin pendientes. Agrega tu siguiente paso.',gastos:'Registra tu primer gasto de operación.'};
 const draw=()=>{const rows=db[k].filter(r=>(Object.values(r).join(' ')+' '+rname(r.renta?byId('rentas',r.renta):r)).toLowerCase().includes(q));box.replaceChildren(...(rows.length?rows.map(r=>card(k,r)):[el('div',{className:'card vacio',textContent:q?'Sin resultados para tu búsqueda.':vacios[k]})]))};
@@ -354,7 +368,7 @@ if(activada===null){$('#nav').replaceChildren();$('#m').replaceChildren(el('div'
 if(accesoVencido()){$('#nav').replaceChildren();$('#m').replaceChildren(...activacionView());return}
 $('#nav').replaceChildren(...['inicio','contactos','propiedades','visitas','ofertas','rentas','pagos','tareas','agenda','gastos','plantillas'].map(k=>{const b=el('button',{onclick:()=>{if(k==='plantillas'){location.href='plantillas.html';return}view=k;q='';render()}},el('span',{className:'ico',innerHTML:'<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[k]||'')+'</svg>'}),el('span',{textContent:S[k]?.[0]||(k==='agenda'?'Agenda':k==='plantillas'?'Plantillas':'Inicio')}));b.setAttribute('aria-current',k===view);return b}));
 $('#m').replaceChildren(...(view==='inicio'?home():view==='agenda'?agenda():list(view)))}
-$('#salirBtn').addEventListener('click',async()=>{const uid=sessionUser?.id;try{await pushCloud()}catch{}if(sb)await sb.auth.signOut();if(uid)try{localStorage.removeItem(cacheKey(uid))}catch{}db=empty();localUpdatedAt=null;miResena=null;view='inicio';render()});
+$('#salirBtn').addEventListener('click',async()=>{const uid=sessionUser?.id;try{await pushCloud()}catch{}if(sb)await sb.auth.signOut();if(uid)try{localStorage.removeItem(cacheKey(uid))}catch{}clearTimeout(syncTimer);db=empty();localUpdatedAt=null;syncedAt=null;miResena=null;view='inicio';setSync('');render()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&sessionUser)pushCloud()});
 render();
 (async()=>{
@@ -375,7 +389,7 @@ sb.auth.onAuthStateChange(async(_e,s)=>{await enterSession(s?.user||null)});
 const actual=()=>document.documentElement.dataset.tema||'pistacho';
 const marcar=()=>dlg.querySelectorAll('.tema-op').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tema===actual()));
 document.getElementById('coloresBtn').addEventListener('click',()=>{marcar();dlg.showModal()});
-dlg.querySelectorAll('.tema-op').forEach(b=>b.addEventListener('click',()=>{document.documentElement.dataset.tema=b.dataset.tema;try{localStorage.setItem(K,b.dataset.tema)}catch(e){}marcar()}));
+dlg.querySelectorAll('.tema-op').forEach(b=>b.addEventListener('click',()=>{if(window.__brokiaTema)window.__brokiaTema(b.dataset.tema);else{document.documentElement.dataset.tema=b.dataset.tema;try{localStorage.setItem(K,b.dataset.tema)}catch(e){}}marcar()}));
 document.getElementById('coloresCerrar').addEventListener('click',()=>dlg.close());})();
 </script>
 </body></html>
