@@ -189,28 +189,39 @@ imgUI=el('div',{className:'imgBox'},el('b',{textContent:'Foto de la propiedad (m
 const fm=el('form',{onsubmit:e=>{e.preventDefault();const n={...r,id:r.id||nuevoId()};for(const f in inputs)n[f]=inputs[f].value.trim();if(k==='propiedades'){if(imagen)n.imagen=imagen;else delete n.imagen}
 for(const [f,label,type] of S[k][1]){const v=n[f];if(type==='number'&&v!==''&&(!Number.isFinite(Number(v))||Number(v)<0))return alert(label+': escribe un monto válido, sin negativos.');if(f==='dia'&&v!==''&&(!Number.isInteger(Number(v))||Number(v)<1||Number(v)>31))return alert('El día de pago debe estar entre 1 y 31.');if(type==='date'&&v&&Number.isNaN(Date.parse(v+'T12:00')))return alert(label+': fecha no válida.');if(f==='tel'&&v&&v.replace(/\D/g,'').length!==10)return alert('El WhatsApp debe tener 10 dígitos.');if(type==='month'&&v&&!/^\d{4}-\d{2}$/.test(v))return alert('Elige un mes válido.')}
 if(n.inicio&&n.vence&&n.vence<n.inicio)return alert('La fecha de fin no puede ser anterior al inicio.');
-const i=db[k].findIndex(x=>x.id===n.id);i<0?db[k].push(n):db[k][i]=n;save();$('#d').close();render()}},
+if(k==='pagos'&&db.pagos.some(x=>x.id!==n.id&&x.renta===n.renta&&x.mes===n.mes))return alert('Ya existe una cobranza de esa renta para ese mes. Edita ese registro en Cobranza para no duplicarlo.');
+const i=db[k].findIndex(x=>x.id===n.id);i<0?db[k].push(n):db[k][i]=n;save();$('#d').close();render();if(k==='pagos'){clearTimeout(syncTimer);pushCloud()}}},
 el('h3',{textContent:S[k][0]}),...fields,imgUI,el('div',{className:'acts'},el('button',{className:'pri',textContent:'Guardar'}),el('button',{type:'button',textContent:'Cancelar',onclick:()=>$('#d').close()})));
 $('#d').replaceChildren(fm);$('#d').showModal()}
-function del(k,r){if(Object.values(db).some(a=>a.some(x=>[x.cliente,x.prop,x.renta].includes(r.id))))return alert('Tiene registros ligados. Bórralos primero o cambia su estado.');
-if(confirm('¿Borrar este registro?')){db[k]=db[k].filter(x=>x!==r);save();render()}}
+function tituloRegistro(k,r){if(k==='contactos'||k==='propiedades')return r.nombre||'este registro';if(k==='pagos'){const t=rname(byId('rentas',r.renta)).replace(/^ \/ | \/ $/g,'');return (t||'Cobranza')+(r.mes?' · '+r.mes:'')+(r.monto?' · '+money(r.monto):'')}if(r.prop)return rname(r).replace(/^ \/ | \/ $/g,'')||'este registro';return r.desc||'este registro'}
+function del(k,r){
+const ligados=Object.keys(S).flatMap(s=>(db[s]||[]).filter(x=>!(s===k&&x.id===r.id)&&[x.cliente,x.prop,x.renta].includes(r.id)).map(()=>S[s][0]));
+if(ligados.length){const donde=[...new Set(ligados)].join(', ');return alert('No se puede borrar «'+tituloRegistro(k,r)+'» porque tiene '+ligados.length+' registro'+(ligados.length===1?'':'s')+' ligado'+(ligados.length===1?'':'s')+' en '+donde+'. Bórralos primero o cambia su estado.')}
+if(!confirm('¿Borrar «'+tituloRegistro(k,r)+'» de '+S[k][0]+'?\n\nSe elimina de tu cuenta y de tu respaldo en la nube. Esta acción no se puede deshacer.'))return;
+const antes=db[k].length;db[k]=db[k].filter(x=>x.id!==r.id);
+if(db[k].length===antes)return alert('Ese registro ya no existe.');
+save();render();clearTimeout(syncTimer);pushCloud()}
 function renew(r){const next=d=>{if(!d)return '';const x=new Date(d+'T12:00');x.setFullYear(x.getFullYear()+1);return x.toLocaleDateString('sv')};
 r.estado='Renovada';const n={...r,id:nuevoId(),estado:'Vigente',inicio:r.vence,vence:next(r.vence)};db.rentas.push(n);save();render();form('rentas',n)}
-const paid=r=>db.pagos.some(p=>p.renta===r.id&&p.mes===day().slice(0,7));
-function pay(r){if(paid(r))return alert('Este mes ya está registrado.');db.pagos.push({id:nuevoId(),renta:r.id,mes:day().slice(0,7),monto:r.monto,fecha:day()});save();render()}
+const pagoMes=r=>db.pagos.find(p=>p.renta===r.id&&p.mes===day().slice(0,7));
+const paid=r=>!!pagoMes(r);
+function pay(r){const mes=day().slice(0,7),existente=db.pagos.find(p=>p.renta===r.id&&p.mes===mes);
+if(existente){existente.monto=r.monto;existente.fecha=day()}else db.pagos.push({id:nuevoId(),renta:r.id,mes,monto:r.monto,fecha:day()});
+save();view='pagos';q='';render();clearTimeout(syncTimer);pushCloud()}
 function card(k,r){const c=k==='contactos'?r:cli(r.cliente);
 const title=k==='contactos'||k==='propiedades'?r.nombre:k==='pagos'?rname(byId('rentas',r.renta)):r.prop?rname(r):r.desc;
 const lines=S[k][1].filter(([f])=>!['cliente','nombre','prop','renta','imagen'].includes(f)&&r[f]).map(([f,l])=>el('div',{textContent:l.replace(' ($)','')+': '+(MONEY.includes(f)?money(r[f]):r[f])}));
 if(k==='propiedades'&&c)lines.unshift(el('div',{textContent:'Contacto: '+c.nombre}));
 if(k==='tareas'&&c)lines.unshift(el('div',{textContent:'Contacto: '+c.nombre}));
+if(k==='rentas'&&r.estado==='Vigente')lines.push(el('div',{textContent:'Pago de este mes: '+(paid(r)?'Registrado en Cobranza ✓':'Pendiente')}));
 const foto=k==='propiedades'&&r.imagen?el('img',{className:'propThumb',src:r.imagen,alt:'Foto de '+(r.nombre||'la propiedad'),loading:'lazy',title:'Toca para verla grande',onclick:()=>verFoto(r.imagen,r.nombre)}):'';
 return el('div',{className:'card'},el('b',{textContent:title}),foto,...lines,el('div',{className:'acts'},
-k==='gastos'||k==='pagos'?'':wa(c,message(k,r,c)),k==='rentas'&&r.estado==='Vigente'?btn('Registrar pago del mes',()=>pay(r)):'',k==='rentas'&&r.estado==='Vigente'?btn('Renovar',()=>renew(r)):'',btn('Editar',()=>form(k,r)),btn('Borrar',()=>del(k,r))))}
+k==='gastos'||k==='pagos'?'':wa(c,message(k,r,c)),k==='rentas'&&r.estado==='Vigente'?(paid(r)?btn('Ver en Cobranza',()=>{view='pagos';q='';render()}):btn('Registrar pago del mes',()=>pay(r))):'',k==='rentas'&&r.estado==='Vigente'?btn('Renovar',()=>renew(r)):'',btn('Editar',()=>form(k,r)),btn('Borrar',()=>del(k,r))))}
 const group=(title,k,a)=>[el('h3',{textContent:title+' ('+a.length+')'}),...a.map(r=>card(k,r))];
 const byDate=f=>(a,b)=>(a[f]||'9').localeCompare(b[f]||'9');
 function home(){const m=day().slice(0,7),vig=db.rentas.filter(r=>r.estado==='Vigente'),d=new Date(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
 const open=db.ofertas.filter(o=>!['Cerrada','Rechazada'].includes(o.estado)),month=(a,f)=>sum(a.filter(x=>x.fecha?.startsWith(m)),f);
-const k=[['Propiedades disponibles',db.propiedades.filter(p=>p.estado==='Disponible').length],['Contactos activos',db.contactos.filter(c=>c.etapa!=='Inactivo').length],['Visitas del mes',db.visitas.filter(v=>v.estado!=='Cancelada'&&v.fecha?.startsWith(m)).length],['Ofertas abiertas',open.length],['Comisiones cerradas del año',money(sum(db.ofertas.filter(o=>o.estado==='Cerrada'&&o.fecha?.startsWith(m.slice(0,4))),'comision'))],['Rentas vigentes',vig.length],['Cobrado este mes',money(month(db.pagos,'monto'))],['Gastos del mes',money(month(db.gastos,'monto'))]];
+const k=[['Propiedades disponibles',db.propiedades.filter(p=>p.estado==='Disponible').length],['Contactos activos',db.contactos.filter(c=>c.etapa!=='Inactivo').length],['Visitas del mes',db.visitas.filter(v=>v.estado!=='Cancelada'&&v.fecha?.startsWith(m)).length],['Ofertas abiertas',open.length],['Comisiones cerradas del año',money(sum(db.ofertas.filter(o=>o.estado==='Cerrada'&&o.fecha?.startsWith(m.slice(0,4))),'comision'))],['Rentas vigentes',vig.length],['Cobrado este mes',money(sum(db.pagos.filter(p=>p.mes===m),'monto'))],['Gastos del mes',money(month(db.gastos,'monto'))]];
 return [...trialBanner(),el('div',{className:'kpis'},...k.map(([t,v])=>el('div',{className:'card'},t,el('b',{textContent:v})))),
 ...group('Pendientes para hoy o atrasados','tareas',db.tareas.filter(t=>t.estado!=='Hecho'&&t.fecha&&t.fecha<=day()).sort(byDate('fecha'))),
 ...group('Visitas de los próximos 7 días','visitas',db.visitas.filter(v=>v.estado==='Agendada'&&v.fecha>=day()&&v.fecha<=day(7)).sort(byDate('fecha'))),
