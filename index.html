@@ -19,6 +19,14 @@
 .tema-op .muestras i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(127,127,127,.4)}
 #dlgColores .cerrar{margin-top:16px;width:100%}
 #salirBtn{margin-left:0}
+#dlgInstalar{width:min(430px,94vw);text-align:center;padding:28px 24px;background:linear-gradient(160deg,var(--card),var(--soft));border:2px solid var(--softline)}
+#dlgInstalar .instLogo{width:104px;height:104px;object-fit:contain;background:#F7F4D5;border-radius:26px;padding:10px;box-shadow:0 12px 28px var(--shadow)}
+#dlgInstalar h3{font-size:25px;margin:14px 0 6px}
+#dlgInstalar p{color:var(--mut);margin:0 auto 14px;max-width:340px}
+#dlgInstalar .instPasos{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px 14px 36px;margin:14px 0;color:var(--ink)}
+#dlgInstalar .instPasos li{margin:7px 0}
+#dlgInstalar .acts{justify-content:center}
+#dlgInstalar .acts button{flex:1}
 [hidden]{display:none!important}
 .sync{max-width:920px;margin:8px auto 0;padding:0 16px;font-size:12.5px;color:var(--mut);text-align:right;min-height:18px}
 .auth{max-width:440px;margin:34px auto 0;padding:26px 24px}
@@ -71,6 +79,13 @@ footer a{color:var(--link);font-weight:800}
 <footer>Creado por AppIA - 2026 © Todos los derechos reservados.<br><button type="button" data-legal="privacidad">Aviso de Privacidad</button> <button type="button" data-legal="terminos">Términos</button> <a class="btn" target="_blank" rel="noopener" href="https://wa.me/529995379406?text=Hola%2C%20necesito%20soporte%20con%20BrokIA">Soporte</a></footer>
 <dialog id="dlgLegal" class="legal" aria-label="Información legal"></dialog>
 <dialog id="d"></dialog>
+<dialog id="dlgInstalar" aria-labelledby="instTitulo">
+<img class="instLogo" src="logo-brokia.png" alt="Logo de BrokIA">
+<h3 id="instTitulo">Lleva BrokIA contigo</h3>
+<p>Agrega BrokIA a tu pantalla de inicio y entra directo desde tu teléfono, como una app.</p>
+<ol class="instPasos" id="instPasos" hidden></ol>
+<div class="acts"><button type="button" class="pri" id="instAgregar">Agregar a mi inicio</button><button type="button" id="instAhoraNo">Ahora no</button></div>
+</dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -297,7 +312,8 @@ el('h3',{textContent:'Mi perfil'}),el('p',{className:'mini',textContent:'Así te
 el('div',{className:'imgBox'},el('b',{textContent:'Foto o avatar (opcional)'}),prev,file,estado,el('div',{className:'acts'},delBtn)),
 lNombre,lInmo,lCiudad,lWa,lCorreo,lCumple,
 el('div',{className:'acts'},el('button',{className:'pri',textContent:'Guardar perfil'}),el('button',{type:'button',textContent:'Volver a Inicio',onclick:()=>{view='inicio';render()}})));
-return[fm]}
+const instCard=el('div',{className:'card'},el('b',{textContent:'📱 BrokIA en tu pantalla de inicio'}),el('p',{className:'mini',textContent:brokiaInstalada()?'Ya tienes BrokIA instalada como app en este dispositivo.':'Agrégala a tu inicio para entrar directo, como una app.'}),el('div',{className:'acts'},btn(brokiaInstalada()?'Ya está instalada':'Agregar a mi inicio',instalar,brokiaInstalada()?'':'pri')));
+return[fm,instCard]}
 function home(){const m=day().slice(0,7),vig=db.rentas.filter(r=>r.estado==='Vigente'),d=new Date(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
 const open=db.ofertas.filter(o=>!['Cerrada','Rechazada'].includes(o.estado)),month=(a,f)=>sum(a.filter(x=>x.fecha?.startsWith(m)),f);
 const k=[['Propiedades disponibles',db.propiedades.filter(p=>p.estado==='Disponible').length],['Contactos activos',db.contactos.filter(c=>c.etapa!=='Inactivo').length],['Visitas del mes',db.visitas.filter(v=>v.estado!=='Cancelada'&&v.fecha?.startsWith(m)).length],['Ofertas abiertas',open.length],['Comisiones cerradas del año',money(sum(db.ofertas.filter(o=>o.estado==='Cerrada'&&o.fecha?.startsWith(m.slice(0,4))),'comision'))],['Rentas vigentes',vig.length],['Cobrado este mes',money(sum(db.pagos.filter(p=>p.mes===m),'monto'))],['Gastos del mes',money(month(db.gastos,'monto'))]];
@@ -364,8 +380,35 @@ d.innerHTML=(priv?`<h3>Aviso de Privacidad de BrokIA</h3><p><b>Responsable:</b> 
 +`<div class="acts"><a class="btn" target="_blank" rel="noopener" href="${SOPORTE}">Soporte</a><button type="button" class="pri" onclick="document.getElementById('dlgLegal').close()">Cerrar</button></div>`;
 d.showModal()}
 document.querySelectorAll('[data-legal]').forEach(b=>b.addEventListener('click',()=>abrirLegal(b.dataset.legal)));
-async function instalar(){if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;return}alert('Para agregar BrokIA a tu inicio:\n\niPhone: toca Compartir y luego “Agregar a pantalla de inicio”.\nAndroid: toca el menú ⋮ y luego “Agregar a pantalla de inicio” o “Instalar app”.')}
+const INSTALAR_RECHAZO='brokia_instalar_rechazo',INSTALAR_OK='brokia_instalada';
+const esIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const esAndroid=()=>/android/i.test(navigator.userAgent);
+const brokiaInstalada=()=>window.matchMedia?.('(display-mode: standalone)').matches||navigator.standalone===true||localStorage.getItem(INSTALAR_OK)==='1';
+const rechazoVigente=()=>{const t=+localStorage.getItem(INSTALAR_RECHAZO)||0;return Date.now()-t<14*864e5};
+function pasosInstalar(){return esIOS()?['Toca el botón <b>Compartir</b> de Safari (el cuadrito con la flecha hacia arriba).','Baja y toca <b>“Agregar a pantalla de inicio”</b>.','Toca <b>Agregar</b> y BrokIA quedará en tu inicio.']:esAndroid()?['Toca el menú <b>⋮</b> de tu navegador.','Toca <b>“Agregar a pantalla de inicio”</b> o <b>“Instalar app”</b>.','Confirma y BrokIA quedará en tu inicio.']:['Abre el menú de tu navegador.','Elige <b>“Instalar app”</b> o <b>“Agregar a pantalla de inicio”</b>.','Confirma para tener BrokIA como app.']}
+function mostrarPasosInstalar(){const ol=$('#instPasos');ol.innerHTML=pasosInstalar().map(x=>'<li>'+x+'</li>').join('');ol.hidden=false;$('#instAgregar').textContent='Ya lo hice'}
+function cerrarInvitacion(rechazo){const d=$('#dlgInstalar');if(rechazo)try{localStorage.setItem(INSTALAR_RECHAZO,String(Date.now()))}catch{}if(d.open)d.close()}
+async function instalar(){abrirInvitacionInstalar(true)}
+function abrirInvitacionInstalar(manual=false){
+ if(brokiaInstalada()){if(manual)alert('BrokIA ya está instalada en tu pantalla de inicio.');return}
+ if(!manual&&rechazoVigente())return;
+ const d=$('#dlgInstalar');if(!d||d.open||document.querySelector('dialog[open]'))return;
+ $('#instPasos').hidden=true;$('#instAgregar').textContent='Agregar a mi inicio';
+ d.showModal();
+}
+$('#instAhoraNo').addEventListener('click',()=>cerrarInvitacion(true));
+$('#dlgInstalar').addEventListener('cancel',()=>{try{localStorage.setItem(INSTALAR_RECHAZO,String(Date.now()))}catch{}});
+$('#instAgregar').addEventListener('click',async()=>{
+ if($('#instAgregar').textContent==='Ya lo hice'){cerrarInvitacion(true);return}
+ if(installPrompt){const p=installPrompt;installPrompt=null;p.prompt();const r=await p.userChoice.catch(()=>null);
+  if(r?.outcome==='accepted'){try{localStorage.setItem(INSTALAR_OK,'1')}catch{}cerrarInvitacion(false)}
+  else cerrarInvitacion(true);
+  return}
+ mostrarPasosInstalar();
+});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
+window.addEventListener('appinstalled',()=>{try{localStorage.setItem(INSTALAR_OK,'1')}catch{}cerrarInvitacion(false)});
+setTimeout(()=>abrirInvitacionInstalar(false),1200);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const esErika=()=>sessionUser?.email?.toLowerCase()==='erikaxingu@outlook.com';
 const diasVence=()=>venceEn?Math.ceil((new Date(venceEn+'T12:00')-new Date(day()+'T12:00'))/864e5):null;
