@@ -96,7 +96,7 @@ body.edit nav,body.edit #list{display:none}
 <p class="aviso"><b>No ingreses datos personales sensibles</b> (CURP, INE, datos bancarios, domicilios de clientes). Usa iniciales o nombres ficticios. Revisa precios, documentos y requisitos legales con tu notario o abogado. Los precios son orientativos; el avalúo formal lo hace un valuador.</p>
 <p id="syncEstado" aria-live="polite" style="margin:8px 16px 0;font-size:12.5px;color:var(--mut);text-align:right;min-height:18px"></p>
 <main><nav id="nav" aria-label="Áreas"></nav><section id="list"></section><section id="ed"></section></main>
-<footer>AppIA - 2026 — Guía independiente, no es un producto oficial de Anthropic.</footer>
+<footer>AppIA - 2026 — Guía independiente. Las plantillas funcionan en Claude y ChatGPT.</footer>
 <dialog id="dlg">
 <form method="dialog">
 <h2>Mi perfil</h2>
@@ -195,11 +195,18 @@ function preview(){
   const n=(full().match(/\[(?!\?\])[^\]]+\]/g)||[]).length;
   $('#falta').textContent=n?'Quedan '+n+' campos entre corchetes por completar.':'Todos los campos están completos.';
 }
-async function copy(text){
+async function copy(text,destino='Claude o ChatGPT'){
   let ok=true;
   try{await navigator.clipboard.writeText(text)}catch{
     const t=el('textarea',{value:text});document.body.append(t);t.select();ok=document.execCommand('copy');t.remove()}
-  toast(ok?'✓ Copiado. Pégalo en Claude.':'No se pudo copiar. Selecciona el texto de la vista previa.');
+  toast(ok?'✓ Prompt copiado. Pégalo en '+destino+'.':'No se pudo copiar. Selecciona el texto de la vista previa.');
+  return ok;
+}
+function abrirIA(url,nombre){
+  const ventana=window.open('about:blank','_blank');
+  copy(full(),nombre);
+  if(ventana){ventana.opener=null;ventana.location.href=url}
+  else window.location.href=url;
 }
 function renderEd(){
   const v=vals[cur.id]??={};
@@ -219,7 +226,8 @@ function renderEd(){
     el('div',{className:'acts'},
       btn('Copiar prompt listo',()=>copy(full()),'pri'),
       btn('Copiar solo plantilla',()=>copy(own())),
-      el('a',{className:'btn',textContent:'Abrir Claude',href:'https://claude.ai',target:'_blank',rel:'noopener'}),
+      btn('Abrir Claude',()=>abrirIA('https://claude.ai','Claude')),
+      btn('Abrir ChatGPT',()=>abrirIA('https://chatgpt.com','ChatGPT')),
       btn('Limpiar campos',()=>{vals[cur.id]={};renderEd();toast('Campos limpios')})));
   preview();
 }
