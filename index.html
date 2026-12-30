@@ -1,5 +1,6 @@
 <!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>BrokIA · AppIA - 2026</title><meta name="description" content="BrokIA: tu cartera inmobiliaria en orden — contactos, propiedades, visitas, ofertas, rentas, cobranza, agenda y respaldo en la nube. AppIA - 2026."><meta property="og:type" content="website"><meta property="og:site_name" content="BrokIA · AppIA - 2026"><meta property="og:title" content="BrokIA · AppIA - 2026"><meta property="og:description" content="BrokIA: tu cartera inmobiliaria en orden — contactos, propiedades, visitas, ofertas, rentas, cobranza, agenda y respaldo en la nube. AppIA - 2026."><meta property="og:url" content="https://app-inmobiliaria-01b.pages.dev/"><meta property="og:image" content="https://app-inmobiliaria-01b.pages.dev/og-brokia.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="BrokIA — tu cartera inmobiliaria en orden. AppIA - 2026"><meta property="og:locale" content="es_MX"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="BrokIA · AppIA - 2026"><meta name="twitter:description" content="BrokIA: tu cartera inmobiliaria en orden — contactos, propiedades, visitas, ofertas, rentas, cobranza, agenda y respaldo en la nube. AppIA - 2026."><meta name="twitter:image" content="https://app-inmobiliaria-01b.pages.dev/og-brokia.png">
+<link rel="icon" href="icono-64.png" type="image/png"><link rel="apple-touch-icon" href="icono-180.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0a2a4d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="BrokIA">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -28,11 +29,11 @@
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.55 Manrope,system-ui,-apple-system,sans-serif;background:linear-gradient(180deg,var(--bg1),var(--bg2) 340px);background-color:var(--bg2);color:var(--ink);-webkit-text-size-adjust:100%}
 header{display:flex;align-items:center;gap:12px;padding:calc(18px + env(safe-area-inset-top,0px)) 20px 18px;background:linear-gradient(135deg,var(--head1),var(--head2));color:#fff;font-family:Fraunces,Georgia,serif;font-size:26px;font-weight:700;letter-spacing:.2px;border-bottom:4px solid var(--ac)}
-header .titulo::before{content:"🏡 "}
+header .titulo{display:flex;align-items:center;gap:10px}header .logo{width:42px;height:42px;object-fit:contain;flex:none}.heroLogo{width:min(220px,55vw);height:auto}
 .aviso{margin:14px 16px 0;padding:11px 14px;background:var(--soft);border:1px solid var(--softline);border-radius:14px;font-size:13px;color:var(--softink)}
 nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(102px,1fr));gap:9px;padding:16px;max-width:920px;margin:auto}
 nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:13px 6px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 14px var(--shadow);font-size:13px;font-weight:700;color:var(--ink);white-space:normal}
-nav button .ico{font-size:23px;line-height:1.15}
+nav button .ico{width:25px;height:25px;line-height:1}nav button .ico svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-current=true]{background:linear-gradient(135deg,var(--ac2),var(--ac));border-color:var(--ac);color:var(--onac);box-shadow:0 8px 20px var(--shadow)}
 main{max-width:920px;margin:auto;min-height:65vh;padding:2px 16px 26px}
 h3{font-family:Fraunces,Georgia,serif;font-size:20px;margin:26px 0 10px;color:var(--h3)}
@@ -57,21 +58,26 @@ footer a{color:var(--link);font-weight:800}
 .cal b{font-size:12px;color:var(--mut)}
 .calhead{display:flex;align-items:center;gap:10px}
 .calhead b{font-family:Fraunces,Georgia,serif;font-size:20px;text-transform:capitalize}
+
+.landing{max-width:920px;margin:auto;padding:8px 16px 30px}.hero{text-align:center;padding:34px 18px 26px}.hero h1{font-family:Fraunces,Georgia,serif;font-size:clamp(34px,7vw,58px);line-height:1.05;margin:10px 0}.hero p{max-width:680px;margin:12px auto;color:var(--mut);font-size:17px}.eyebrow{letter-spacing:.18em;text-transform:uppercase;font-size:12px;font-weight:800;color:var(--link)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.grid .card{margin:0}.precio{font-family:Fraunces,Georgia,serif;font-size:42px}.tachado{text-decoration:line-through;color:var(--mut)}details.card summary{cursor:pointer;font-weight:800}.stars{display:flex;gap:4px}.stars button{border:0;background:transparent;font-size:30px;padding:2px;min-height:44px;color:var(--mut)}.stars button.on{color:#f5b301}.legal{max-height:82dvh;overflow:auto;text-align:left}.legal h3{margin-top:18px}.check{display:flex;gap:10px;align-items:flex-start}.check input{width:auto;margin-top:5px}.vacio{text-align:center;color:var(--mut);padding:26px 16px}.mini{font-size:13px;color:var(--mut)}
 @media(max-width:560px){nav{grid-template-columns:repeat(3,1fr)}header{font-size:22px}}
 </style></head><body>
-<header><span class="titulo">BrokIA</span><button id="coloresBtn" type="button">🎨 Colores</button><button id="salirBtn" type="button" hidden>Cerrar sesión</button></header>
+<header><span class="titulo"><img class="logo" src="logo-brokia.png" alt="">BrokIA</span><button id="coloresBtn" type="button">Colores</button><button id="salirBtn" type="button" hidden>Cerrar sesión</button></header>
 <p class="aviso">No captures CURP, INE, datos bancarios ni domicilios de clientes. Valida precios, documentos y requisitos legales con tu notario o abogado. Tus datos se respaldan automáticamente en tu cuenta; también puedes descargar un respaldo cada semana.</p>
 <p class="sync" id="syncEstado" aria-live="polite"></p>
 <nav id="nav"></nav><main id="m"></main>
-<footer>AppIA - 2026 — Guía independiente, no es un producto oficial de Anthropic.<br><a href="plantillas.html">Ver las 48 plantillas</a></footer>
+<footer>Creado por AppIA - 2026 © Todos los derechos reservados.<br><button type="button" data-legal="privacidad">Aviso de Privacidad</button> <button type="button" data-legal="terminos">Términos</button> <a class="btn" target="_blank" rel="noopener" href="https://wa.me/529995379406?text=Hola%2C%20necesito%20soporte%20con%20BrokIA">Soporte</a></footer>
+<dialog id="dlgLegal" class="legal" aria-label="Información legal"></dialog>
 <dialog id="d"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const $=s=>document.querySelector(s),KEY='inmo48_cartera';
+const $=s=>document.querySelector(s);
+const BROKIA_PRECIO={mensual:199,anual:1999,anualNormal:2388,linkMensual:'https://mpago.la/2bVodLX',linkAnual:'https://mpago.la/1guy98y'};
+const cacheKey=uid=>'brokia_cartera_'+uid;
 const SUPABASE_URL='https://zyqpdvktmkwxwnrlsdkz.supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp5cXBkdmt0bWt3eHducmxzZGt6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NjA0NjUsImV4cCI6MjExNDEzNjQ2NX0._-sVyBGjlvqU6nRmJ3WfM2HBz_nOYRuxMIZDTVCb2Ss';
 const sb=window.supabase?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
-let sessionUser=null,authMode='login',authChecked=false,syncTimer=null,syncing=false,syncQueued=false,pulledFor=null;
+let sessionUser=null,authMode='login',authChecked=false,syncTimer=null,syncing=false,syncQueued=false,pulledFor=null,activada=null,venceEn=null,planActiva=null;
 const C=['cliente','Contacto','cli'],P=['prop','Propiedad','prop'];
 const S={
 contactos:['Contactos',[['nombre','Nombre o alias'],['tel','WhatsApp (10 dígitos)','tel'],['tipo','Tipo',['Comprador','Propietario','Inquilino','Inversionista']],['etapa','Etapa',['Prospecto','En proceso','Cliente','Inactivo']],['interes','Interés (1 frío, 3 caliente)',['1','2','3']],['presupuesto','Presupuesto ($)','number'],['notas','Qué busca y notas','area']]],
@@ -86,35 +92,38 @@ const REF={cli:'contactos',prop:'propiedades',renta:'rentas'},MONEY=['precio','p
 const byId=(k,id)=>db[k].find(x=>x.id===id);
 const rname=r=>(byId('propiedades',r?.prop)?.nombre||'')+' / '+(byId('contactos',r?.cliente)?.nombre||'');
 const opts=t=>db[REF[t]].map(x=>[x.id,t==='renta'?rname(x):x.nombre]);
-let db={},view='inicio',q='',locked=false;
+let db={},view='inicio',q='',locked=false,localUpdatedAt=null,miResena=null,resenaEditando=false,estrellasSel=0,installPrompt=null;
 const valid=o=>o&&Object.keys(S).every(k=>Array.isArray(o[k]));
 const empty=()=>Object.fromEntries(Object.keys(S).map(k=>[k,[]]));
-try{const r=localStorage.getItem(KEY);db=r?JSON.parse(r):empty();if(!valid(db))throw 0}catch{db=empty();locked=true;alert('No se pudieron leer tus datos. No se guardará nada para no sobrescribirlos.')}
-function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch{alert('No se pudo guardar. Descarga un respaldo ahora.')}}
+const nuevoId=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+db=empty(); // Nunca se lee una caché genérica: cada usuaria tiene la suya y se carga tras iniciar sesión.
+function loadLocal(uid){db=empty();localUpdatedAt=null;locked=false;try{const r=localStorage.getItem(cacheKey(uid));if(!r)return;const o=JSON.parse(r);if(!valid(o.datos))throw 0;db=o.datos;localUpdatedAt=o.actualizadoEn||null}catch{db=empty();locked=true;alert('No se pudieron leer tus datos de este navegador. No se guardará nada para no sobrescribirlos.')}}
+function saveLocal(){if(!sessionUser)return;localUpdatedAt=new Date().toISOString();try{localStorage.setItem(cacheKey(sessionUser.id),JSON.stringify({datos:db,actualizadoEn:localUpdatedAt}))}catch{alert('No se pudo guardar. Descarga un respaldo ahora.')}}
 function save(){if(locked)return;saveLocal();scheduleSync()}
 function setSync(t){const e=$('#syncEstado');if(e)e.textContent=t}
-function scheduleSync(){if(!sessionUser||!sb)return;clearTimeout(syncTimer);syncTimer=setTimeout(pushCloud,800)}
+function scheduleSync(){if(!sessionUser||!sb||accesoVencido())return;clearTimeout(syncTimer);syncTimer=setTimeout(pushCloud,800)}
 async function pushCloud(){
-if(!sessionUser||!sb||locked)return;
+if(!sessionUser||!sb||locked||accesoVencido())return;
 if(syncing){syncQueued=true;return}
 syncing=true;
 try{
-const {error}=await sb.from('inmo_backups').upsert({user_id:sessionUser.id,payload:db,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+const {error}=await sb.from('inmo_backups').upsert({user_id:sessionUser.id,payload:db,updated_at:localUpdatedAt||new Date().toISOString()},{onConflict:'user_id'});
 if(error)throw error;
-setSync('☁️ Respaldo automático activo · '+new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}));
-}catch(err){console.warn('Respaldo automático:',err?.message||err);setSync('⚠️ No se pudo respaldar en la nube; tus datos siguen en este navegador.')}
+setSync('Respaldo automático activo · '+new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}));
+}catch(err){console.warn('Respaldo automático:',err?.message||err);setSync('No se pudo respaldar en la nube; tus datos siguen en este navegador.')}
 syncing=false;
 if(syncQueued){syncQueued=false;scheduleSync()}
 }
 async function pullCloud(){
 if(!sessionUser||!sb)return;
 try{
-const {data,error}=await sb.from('inmo_backups').select('payload').eq('user_id',sessionUser.id).maybeSingle();
+const {data,error}=await sb.from('inmo_backups').select('payload,updated_at').eq('user_id',sessionUser.id).maybeSingle();
 if(error)throw error;
-if(data&&valid(data.payload)){db=data.payload;locked=false;saveLocal();setSync('☁️ Respaldo automático activo')}
+const cloudAt=data?.updated_at?Date.parse(data.updated_at):0,localAt=localUpdatedAt?Date.parse(localUpdatedAt):0;
+if(data&&valid(data.payload)&&cloudAt>=localAt){db=data.payload;locked=false;localUpdatedAt=data.updated_at;try{localStorage.setItem(cacheKey(sessionUser.id),JSON.stringify({datos:db,actualizadoEn:localUpdatedAt}))}catch{}setSync('Respaldo automático activo')}
 else if(!locked&&Object.values(db).some(a=>a.length)){await pushCloud()}
-else setSync('☁️ Respaldo automático activo');
-}catch(err){console.warn('Descarga de respaldo:',err?.message||err);setSync('⚠️ No se pudo bajar tu respaldo; se muestran los datos de este navegador.')}
+else setSync('Respaldo automático activo');
+}catch(err){console.warn('Descarga de respaldo:',err?.message||err);setSync('No se pudo bajar tu respaldo; se muestran solo tus datos de este navegador.')}
 }
 function el(t,p={},...k){const e=Object.assign(document.createElement(t),p);e.append(...k);return e}
 const btn=(t,f,c='')=>el('button',{textContent:t,onclick:f,className:c});
@@ -135,19 +144,21 @@ const inputs={};
 const fields=S[k][1].map(([f,label,type])=>{let i;
 if(Array.isArray(type)||REF[type]){const o=REF[type]?opts(type):type.map(x=>[x,x]);i=el('select',{},...o.map(([v,t])=>new Option(t,v)))}
 else i=el(type==='area'?'textarea':'input');
-if(i.tagName==='INPUT')i.type=type||'text';
+if(i.tagName==='INPUT'){i.type=type||'text';if(type==='number'){i.min=f==='dia'?1:0;if(f==='dia')i.max=31;i.step=f==='dia'||f==='rec'?1:'any'}if(f==='tel'){i.inputMode='tel';i.autocomplete='tel'}}
 if(r[f]!=null)i.value=r[f];
 i.required=['nombre','cliente','prop','renta','mes','desc','monto'].includes(f)||(f==='vence'&&k==='rentas');inputs[f]=i;return el('label',{},label,i)});
-const fm=el('form',{onsubmit:e=>{e.preventDefault();const n={...r,id:r.id||Date.now().toString(36)};for(const f in inputs)n[f]=inputs[f].value;
+const fm=el('form',{onsubmit:e=>{e.preventDefault();const n={...r,id:r.id||nuevoId()};for(const f in inputs)n[f]=inputs[f].value.trim();
+for(const [f,label,type] of S[k][1]){const v=n[f];if(type==='number'&&v!==''&&(!Number.isFinite(Number(v))||Number(v)<0))return alert(label+': escribe un monto válido, sin negativos.');if(f==='dia'&&v!==''&&(!Number.isInteger(Number(v))||Number(v)<1||Number(v)>31))return alert('El día de pago debe estar entre 1 y 31.');if(type==='date'&&v&&Number.isNaN(Date.parse(v+'T12:00')))return alert(label+': fecha no válida.');if(f==='tel'&&v&&v.replace(/\D/g,'').length!==10)return alert('El WhatsApp debe tener 10 dígitos.');if(type==='month'&&v&&!/^\d{4}-\d{2}$/.test(v))return alert('Elige un mes válido.')}
+if(n.inicio&&n.vence&&n.vence<n.inicio)return alert('La fecha de fin no puede ser anterior al inicio.');
 const i=db[k].findIndex(x=>x.id===n.id);i<0?db[k].push(n):db[k][i]=n;save();$('#d').close();render()}},
 el('h3',{textContent:S[k][0]}),...fields,el('div',{className:'acts'},el('button',{className:'pri',textContent:'Guardar'}),el('button',{type:'button',textContent:'Cancelar',onclick:()=>$('#d').close()})));
 $('#d').replaceChildren(fm);$('#d').showModal()}
 function del(k,r){if(Object.values(db).some(a=>a.some(x=>[x.cliente,x.prop,x.renta].includes(r.id))))return alert('Tiene registros ligados. Bórralos primero o cambia su estado.');
 if(confirm('¿Borrar este registro?')){db[k]=db[k].filter(x=>x!==r);save();render()}}
 function renew(r){const next=d=>{if(!d)return '';const x=new Date(d+'T12:00');x.setFullYear(x.getFullYear()+1);return x.toLocaleDateString('sv')};
-r.estado='Renovada';const n={...r,id:Date.now().toString(36),estado:'Vigente',inicio:r.vence,vence:next(r.vence)};db.rentas.push(n);save();render();form('rentas',n)}
+r.estado='Renovada';const n={...r,id:nuevoId(),estado:'Vigente',inicio:r.vence,vence:next(r.vence)};db.rentas.push(n);save();render();form('rentas',n)}
 const paid=r=>db.pagos.some(p=>p.renta===r.id&&p.mes===day().slice(0,7));
-function pay(r){if(paid(r))return alert('Este mes ya está registrado.');db.pagos.push({id:Date.now().toString(36),renta:r.id,mes:day().slice(0,7),monto:r.monto,fecha:day()});save();render()}
+function pay(r){if(paid(r))return alert('Este mes ya está registrado.');db.pagos.push({id:nuevoId(),renta:r.id,mes:day().slice(0,7),monto:r.monto,fecha:day()});save();render()}
 function card(k,r){const c=k==='contactos'?r:cli(r.cliente);
 const title=k==='contactos'||k==='propiedades'?r.nombre:k==='pagos'?rname(byId('rentas',r.renta)):r.prop?rname(r):r.desc;
 const lines=S[k][1].filter(([f])=>!['cliente','nombre','prop','renta'].includes(f)&&r[f]).map(([f,l])=>el('div',{textContent:l.replace(' ($)','')+': '+(MONEY.includes(f)?money(r[f]):r[f])}));
@@ -161,17 +172,18 @@ function home(){const m=day().slice(0,7),vig=db.rentas.filter(r=>r.estado==='Vig
 const open=db.ofertas.filter(o=>!['Cerrada','Rechazada'].includes(o.estado)),month=(a,f)=>sum(a.filter(x=>x.fecha?.startsWith(m)),f);
 const k=[['Propiedades disponibles',db.propiedades.filter(p=>p.estado==='Disponible').length],['Contactos activos',db.contactos.filter(c=>c.etapa!=='Inactivo').length],['Visitas del mes',db.visitas.filter(v=>v.estado!=='Cancelada'&&v.fecha?.startsWith(m)).length],['Ofertas abiertas',open.length],['Comisiones cerradas del año',money(sum(db.ofertas.filter(o=>o.estado==='Cerrada'&&o.fecha?.startsWith(m.slice(0,4))),'comision'))],['Rentas vigentes',vig.length],['Cobrado este mes',money(month(db.pagos,'monto'))],['Gastos del mes',money(month(db.gastos,'monto'))]];
 return [el('div',{className:'kpis'},...k.map(([t,v])=>el('div',{className:'card'},t,el('b',{textContent:v})))),
-...group('Pendientes para hoy o atrasados','tareas',db.tareas.filter(t=>t.estado!=='Hecho'&&t.fecha<=day()).sort(byDate('fecha'))),
+...group('Pendientes para hoy o atrasados','tareas',db.tareas.filter(t=>t.estado!=='Hecho'&&t.fecha&&t.fecha<=day()).sort(byDate('fecha'))),
 ...group('Visitas de los próximos 7 días','visitas',db.visitas.filter(v=>v.estado==='Agendada'&&v.fecha>=day()&&v.fecha<=day(7)).sort(byDate('fecha'))),
 ...group('Rentas sin pago este mes','rentas',vig.filter(r=>!paid(r)&&Math.min(r.dia||1,last)<=d.getDate())),
 ...group('Contratos vencidos o por vencer en 60 días','rentas',vig.filter(r=>r.vence&&r.vence<=day(60)).sort(byDate('vence'))),
 ...group('Apartados vencidos o por vencer en 7 días','ofertas',open.filter(o=>o.vence&&o.vence<=day(7))),
-el('h3',{textContent:'Respaldo'}),el('div',{className:'acts'},btn('Descargar respaldo',backup,'pri')),
+el('h3',{textContent:'Mi suscripción'}),suscripcionCard(),el('h3',{textContent:'Califica BrokIA'}),resenaCard(),el('h3',{textContent:'Respaldo'}),el('div',{className:'acts'},btn('Descargar respaldo',backup,'pri')),
 el('label',{},'Restaurar desde un respaldo',el('input',{type:'file',accept:'.json',onchange:restore}))]}
 function backup(){const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'})),download:'respaldo-brokia-'+day()+'.json'});a.click()}
 async function restore(e){try{const o=JSON.parse(await e.target.files[0].text());if(!valid(o))throw 0;if(confirm('Esto reemplaza todos los datos actuales. ¿Continuar?')){db=o;locked=false;save();render()}}catch{alert('Ese archivo no es un respaldo válido.')}}
 function list(k){const box=el('div');
-const draw=()=>box.replaceChildren(...db[k].filter(r=>(Object.values(r).join(' ')+' '+rname(r.renta?byId('rentas',r.renta):r)).toLowerCase().includes(q)).map(r=>card(k,r)));
+const vacios={contactos:'Agrega tu primera clienta, propietaria o prospecto.',propiedades:'Agrega tu primera propiedad para empezar a darle seguimiento.',visitas:'Agenda tu primera visita.',ofertas:'Registra tu primera oferta.',rentas:'Registra tu primera renta vigente.',pagos:'Aquí verás tu cobranza registrada.',tareas:'Sin pendientes. Agrega tu siguiente paso.',gastos:'Registra tu primer gasto de operación.'};
+const draw=()=>{const rows=db[k].filter(r=>(Object.values(r).join(' ')+' '+rname(r.renta?byId('rentas',r.renta):r)).toLowerCase().includes(q));box.replaceChildren(...(rows.length?rows.map(r=>card(k,r)):[el('div',{className:'card vacio',textContent:q?'Sin resultados para tu búsqueda.':vacios[k]})]))};
 const s=el('input',{type:'search',placeholder:'Buscar',value:q,oninput:()=>{q=s.value.toLowerCase();draw()}});draw();
 return [el('div',{className:'acts'},btn('Agregar',()=>{const miss=S[k][1].find(([,,t])=>REF[t]&&!db[REF[t]].length);miss?alert('Primero agrega un registro en '+S[REF[miss[2]]][0]+'.'):form(k,{})},'pri')),el('label',{},s),box]}
 
@@ -181,10 +193,10 @@ const gcalEv=e=>'https://calendar.google.com/calendar/render?action=TEMPLATE&tex
 function icsEv(list){if(!list.length)return alert('No hay citas próximas.');const esc=t=>String(t).replace(/([\\;,])/g,'\\$1').replace(/\n/g,'\\n'),stamp=new Date().toISOString().replace(/[-:]|\.\d+/g,'');const ev=list.flatMap(e=>{const [a,b]=evSpan(e),v=e.hora?'':';VALUE=DATE';return ['BEGIN:VEVENT','UID:'+e.id+'@inmobiliaria','DTSTAMP:'+stamp,'DTSTART'+v+':'+a,'DTEND'+v+':'+b,'SUMMARY:'+esc(e.titulo),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Recordatorio','TRIGGER:-PT'+(e.hora?'1H':'6H'),'END:VALARM','END:VEVENT']});el('a',{href:URL.createObjectURL(new Blob([['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//BrokIA//ES',...ev,'END:VCALENDAR'].join('\r\n')],{type:'text/calendar'})),download:'citas-brokia.ics'}).click()}
 function eventosDia(d){
 const ev=[];
-db.visitas.filter(r=>r.fecha===d).forEach(r=>ev.push({k:'visitas',r,fecha:d,hora:r.hora||'',id:'visita-'+r.id,titulo:'Visita: '+rname(r)}));
-db.tareas.filter(r=>r.fecha===d).forEach(r=>ev.push({k:'tareas',r,fecha:d,hora:'',id:'pendiente-'+r.id,titulo:'Pendiente: '+(r.desc||'')}));
-db.rentas.filter(r=>r.vence===d).forEach(r=>ev.push({k:'rentas',r,fecha:d,hora:'',id:'renta-'+r.id,titulo:'Vence contrato: '+rname(r)}));
-db.ofertas.filter(r=>r.vence===d).forEach(r=>ev.push({k:'ofertas',r,fecha:d,hora:'',id:'oferta-'+r.id,titulo:'Vence apartado: '+rname(r)}));
+db.visitas.filter(r=>r.fecha===d&&r.estado!=='Cancelada').forEach(r=>ev.push({k:'visitas',r,fecha:d,hora:r.hora||'',id:'visita-'+r.id,titulo:'Visita: '+rname(r)}));
+db.tareas.filter(r=>r.fecha===d&&r.estado!=='Hecho').forEach(r=>ev.push({k:'tareas',r,fecha:d,hora:'',id:'pendiente-'+r.id,titulo:'Pendiente: '+(r.desc||'')}));
+db.rentas.filter(r=>r.vence===d&&r.estado==='Vigente').forEach(r=>ev.push({k:'rentas',r,fecha:d,hora:'',id:'renta-'+r.id,titulo:'Vence contrato: '+rname(r)}));
+db.ofertas.filter(r=>r.vence===d&&!['Cerrada','Rechazada'].includes(r.estado)).forEach(r=>ev.push({k:'ofertas',r,fecha:d,hora:'',id:'oferta-'+r.id,titulo:'Vence apartado: '+rname(r)}));
 return ev.sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99'))}
 function eventosProximos(){
 const ev=[];
@@ -210,46 +222,123 @@ el('div',{className:'acts'},btn('Agregar visita este día',addVisita,'pri'),btn(
 ...(ev.length?ev.map(evCard):[el('div',{className:'card',textContent:'Sin eventos este día.'})]),
 el('p',{},btn('Pasar todas las próximas al teléfono',()=>icsEv(eventosProximos())))]}
 
+
+const SOPORTE='https://wa.me/529995379406?text='+encodeURIComponent('Hola, necesito soporte con BrokIA');
+function errorEs(err){const m=(err?.message||'').toLowerCase();if(m.includes('invalid login'))return 'Correo o contraseña incorrectos.';if(m.includes('already registered')||m.includes('already exists'))return 'Ese correo ya tiene cuenta. Entra con tu contraseña.';if(m.includes('password'))return 'La contraseña debe tener al menos 6 caracteres.';if(m.includes('email'))return 'Escribe un correo válido.';if(m.includes('rate limit'))return 'Demasiados intentos. Espera unos minutos.';return 'No se pudo completar. Revisa tu conexión e inténtalo otra vez.'}
+function abrirLegal(tipo){const d=$('#dlgLegal');const priv=tipo==='privacidad';
+d.innerHTML=(priv?`<h3>Aviso de Privacidad de BrokIA</h3><p><b>Responsable:</b> AppIA.</p><p>Tratamos tu correo, nombre, contraseña cifrada por el proveedor de autenticación y la información que tú captures de tu cartera inmobiliaria para darte acceso, respaldar tus datos en la nube, sincronizarlos entre tus dispositivos y atender soporte.</p><p>No vendas ni captures CURP, INE, datos bancarios ni domicilios sensibles de tus clientas. No vendemos tus datos. Usamos proveedores de alojamiento, autenticación y pagos solo para operar BrokIA; los datos de tarjeta los procesa Mercado Pago y no los guardamos.</p><p>Puedes ejercer tus derechos de acceso, rectificación, cancelación y oposición, y pedir la eliminación de tu cuenta y datos, desde el botón Soporte.</p>`
+:`<h3>Términos de BrokIA</h3><p><b>Responsable:</b> AppIA.</p><p>BrokIA es una herramienta de organización para asesoras inmobiliarias: contactos, propiedades, visitas, ofertas, rentas, cobranza, agenda, gastos y plantillas. No sustituye asesoría legal, notarial, fiscal ni de valuación; valida precios, documentos y requisitos con profesionales.</p><p>Precio: <b>$199 MXN al mes</b> o <b>$1,999 MXN al año</b> (normal $2,388 MXN). Paga con el mismo correo de tu cuenta y tu acceso se activará solo; si pagas con otro correo, avísanos a Soporte.</p><p>Eres responsable de la exactitud y legalidad de los datos que captures y de contar con autorización para contactar a tus clientas. Puedes cancelar la renovación cuando lo desees; el acceso continúa hasta el fin del periodo pagado.</p>`)
++`<div class="acts"><a class="btn" target="_blank" rel="noopener" href="${SOPORTE}">Soporte</a><button type="button" class="pri" onclick="document.getElementById('dlgLegal').close()">Cerrar</button></div>`;
+d.showModal()}
+document.querySelectorAll('[data-legal]').forEach(b=>b.addEventListener('click',()=>abrirLegal(b.dataset.legal)));
+async function instalar(){if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;return}alert('Para agregar BrokIA a tu inicio:\n\niPhone: toca Compartir y luego “Agregar a pantalla de inicio”.\nAndroid: toca el menú ⋮ y luego “Agregar a pantalla de inicio” o “Instalar app”.')}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const esErika=()=>sessionUser?.email?.toLowerCase()==='erikaxingu@outlook.com';
+const diasVence=()=>venceEn?Math.ceil((new Date(venceEn+'T12:00')-new Date(day()+'T12:00'))/864e5):null;
+const accesoVencido=()=>!esErika()&&(!activada||(venceEn&&venceEn<day()));
+async function verificarActivacion(){if(esErika()){activada=true;venceEn='2099-12-31';planActiva='gratis';return true}
+if(!sb||!sessionUser){activada=false;venceEn=null;return false}
+try{const {data,error}=await sb.from('brokia_activadas').select('vence_en,plan').eq('correo',sessionUser.email.toLowerCase()).maybeSingle();
+if(error)throw error;activada=!!data;venceEn=data?.vence_en||null;planActiva=data?.plan||null}catch(e){console.warn('Activación BrokIA:',e?.message||e);activada=false;venceEn=null}
+return activada&&!accesoVencido()}
+const btnPago=(t,href,pri)=>el('a',{className:'btn'+(pri?' pri':''),href,target:'_blank',rel:'noopener',textContent:t});
+function botonesPago(){return [btnPago('Pagar anual $1,999',BROKIA_PRECIO.linkAnual,true),btnPago('Pagar mensual $199',BROKIA_PRECIO.linkMensual)]}
+function activacionView(){const vencida=activada&&venceEn&&venceEn<day();const msg=el('p',{className:'msg',role:'status'});
+return [el('div',{className:'card auth'},el('img',{className:'heroLogo',src:'logo-brokia.png',alt:'BrokIA'}),
+el('h3',{textContent:vencida?'Tu acceso a BrokIA venció':'Activa tu BrokIA'}),
+el('p',{textContent:vencida?('Venció el '+venceEn+'. Renueva para seguir con tu cartera: $199 MXN al mes o $1,999 MXN al año (normal $2,388).'):('BrokIA cuesta $199 MXN al mes o $1,999 MXN al año (normal $2,388).')}),
+el('p',{textContent:'Paga con el mismo correo de tu cuenta y tu acceso se activa solo. Solo si pagaste con otro correo, avísanos a soporte.'}),
+el('div',{className:'acts'},...botonesPago(),btn('Ya pagué, verificar',async()=>{msg.textContent='Verificando…';await verificarActivacion();if(activada&&!accesoVencido()){if(pulledFor!==sessionUser.id){pulledFor=sessionUser.id;loadLocal(sessionUser.id);await pullCloud();await cargarMiResena()}render()}else msg.textContent='Aún no vemos tu pago. Si pagaste con otro correo, avísanos a soporte.'},'pri'),
+el('a',{className:'btn',href:SOPORTE,target:'_blank',rel:'noopener',textContent:'Soporte'}),
+btn('Cerrar sesión',async()=>{if(sb)await sb.auth.signOut()})),msg)]}
+function suscripcionCard(){
+if(esErika()||(venceEn&&diasVence()>365))return el('div',{className:'card'},el('b',{textContent:'👑 Tu acceso está activo'}),el('div',{className:'acts'},btn('Agregar a mi inicio',instalar)));
+const d=diasVence();
+return el('div',{className:'card'},el('b',{textContent:'BrokIA para asesoras'}),
+el('p',{textContent:venceEn?('Tu acceso vence el '+venceEn+(d<=5?' (en '+d+' días). Renueva para no perder tu acceso.':'.')):'Activa tu suscripción.'}),
+el('p',{className:'mini',textContent:'Paga con el mismo correo de tu cuenta y tu acceso se activa solo. Solo si pagaste con otro correo, avísanos a soporte.'}),
+el('div',{className:'acts'},...botonesPago(),el('a',{className:'btn',href:SOPORTE,target:'_blank',rel:'noopener',textContent:'Soporte'}),btn('Agregar a mi inicio',instalar)))}
+async function cargarMiResena(){if(!sb||!sessionUser)return;try{const {data}=await sb.from('brokia_resenas').select('estrellas,texto,alias_publico,autoriza_publicar').eq('user_id',sessionUser.id).maybeSingle();miResena=data||null;if(data)estrellasSel=data.estrellas}catch{miResena=null}}
+function resenaCard(){const box=el('div',{className:'card'});
+const draw=()=>{if(miResena&&!resenaEditando){box.replaceChildren(el('b',{textContent:'¡Gracias por tu reseña! '+'★'.repeat(miResena.estrellas)}),el('div',{className:'acts'},btn('Editar mi reseña',()=>{resenaEditando=true;draw()})));return}
+const stars=el('div',{className:'stars'});const pintar=()=>[...stars.children].forEach((b,i)=>b.classList.toggle('on',i<estrellasSel));
+for(let i=1;i<=5;i++)stars.append(el('button',{type:'button',textContent:'★','aria-label':i+' estrellas',onclick:()=>{estrellasSel=i;pintar()}}));pintar();
+const texto=el('textarea',{maxLength:600,placeholder:'Cuéntanos cómo te ayuda BrokIA (opcional)',value:miResena?.texto||''});
+const alias=el('input',{maxLength:40,placeholder:'Alias público (opcional)',value:miResena?.alias_publico||''});
+const autoriza=el('input',{type:'checkbox',checked:!!miResena?.autoriza_publicar});
+const msg=el('p',{className:'mini',role:'status'});
+const enviar=btn('Enviar calificación',async()=>{if(!estrellasSel){msg.textContent='Elige tus estrellitas.';return}enviar.disabled=true;
+try{const {error}=await sb.from('brokia_resenas').upsert({user_id:sessionUser.id,estrellas:estrellasSel,texto:texto.value.trim()||null,alias_publico:alias.value.trim()||null,autoriza_publicar:autoriza.checked,actualizada_en:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;
+miResena={estrellas:estrellasSel,texto:texto.value.trim(),alias_publico:alias.value.trim(),autoriza_publicar:autoriza.checked};resenaEditando=false;draw()}catch{msg.textContent='Aún no se pudo guardar tu reseña. Inténtalo más tarde.';enviar.disabled=false}},'pri');
+box.replaceChildren(el('b',{textContent:'Califica esta app'}),stars,el('label',{},'Tu reseña',texto),el('label',{},'Alias público',alias),el('label',{className:'check'},autoriza,el('span',{textContent:'Autorizo publicar mi reseña con ese alias. Si lo dejo vacío, saldrá “Una asesora”.'})),el('div',{className:'acts'},enviar),msg)};
+draw();return box}
+function landingResenas(){const box=el('div',{className:'grid'},el('div',{className:'card vacio',textContent:'Cargando reseñas…'}));
+(async()=>{try{const {data,error}=await sb.from('brokia_resenas').select('estrellas,texto,alias_publico').eq('autoriza_publicar',true).order('creada_en',{ascending:false}).limit(12);if(error)throw error;
+if(!data?.length)throw 0;const prom=(data.reduce((a,r)=>a+r.estrellas,0)/data.length).toFixed(1);
+box.replaceChildren(el('div',{className:'card'},el('b',{textContent:'★ '+prom+' de 5'}),el('div',{textContent:data.length+(data.length===1?' reseña':' reseñas')})),
+...data.filter(r=>r.texto).map(r=>el('div',{className:'card'},el('b',{textContent:'★'.repeat(r.estrellas)+' · '+(r.alias_publico||'Una asesora')}),el('p',{textContent:r.texto}))))}
+catch{box.replaceChildren(el('div',{className:'card vacio',textContent:'Aún no hay reseñas publicadas. Sé la primera en contar tu experiencia.'}))}})();
+return box}
+function landing(){const mod=[['Contactos','Clientas, propietarias e inversionistas con etapa, interés y WhatsApp.'],['Propiedades','Venta o renta, zona, precio, estado y documentos pendientes.'],['Visitas y ofertas','Agenda visitas, da seguimiento y controla apartados.'],['Rentas y cobranza','Contratos, vencimientos, pagos del mes y renovaciones.'],['Agenda','Tu mes completo y exportación a tu calendario.'],['48 plantillas','Captación, precio, ventas, rentas, seguimiento y contenido.'],['Pendientes y gastos','Tu siguiente paso y tus gastos de operación, sin perder nada.'],['Respaldo en la nube','Tu cartera guardada en tu cuenta y disponible en tu teléfono.']];
+const faq=[['¿Para quién es BrokIA?','Para mujeres asesoras inmobiliarias que quieren su cartera en orden, sin hojas sueltas.'],['¿Cuánto cuesta?','$199 MXN al mes o $1,999 MXN al año (normal $2,388 MXN).'],['¿Cómo se activa?','Paga con el mismo correo de tu cuenta y tu acceso se activará solo. Si pagas con otro correo, avísanos a Soporte.'],['¿Mis datos están seguros?','Cada cuenta ve solo su cartera, con respaldo automático en la nube. No captures CURP, INE ni datos bancarios.']];
+return [el('section',{className:'landing'},
+el('div',{className:'hero'},el('img',{className:'heroLogo',src:'logo-brokia.png',alt:'BrokIA'}),el('div',{className:'eyebrow',textContent:'Hecha para asesoras inmobiliarias'}),el('h1',{textContent:'Tu cartera inmobiliaria, en orden.'}),el('p',{textContent:'Contactos, propiedades, visitas, ofertas, rentas, cobranza y agenda en un solo lugar, pensado para ti.'}),
+el('div',{className:'acts',style:'justify-content:center'},btn('Crear mi cuenta',()=>{authMode='signup';render();document.querySelector('.auth')?.scrollIntoView({behavior:'smooth'})},'pri'),btn('Ya tengo cuenta',()=>{authMode='login';render();document.querySelector('.auth')?.scrollIntoView({behavior:'smooth'})}),btn('Agregar a mi inicio',instalar))),
+el('h3',{textContent:'Todo tu trabajo, en un solo lugar'}),el('div',{className:'grid'},...mod.map(([t,d])=>el('div',{className:'card'},el('b',{textContent:t}),el('p',{textContent:d})))),
+el('h3',{textContent:'Precio'}),el('div',{className:'grid'},
+el('div',{className:'card'},el('b',{textContent:'Mensual'}),el('div',{innerHTML:'<span class="precio">$199</span> MXN/mes'}),el('p',{textContent:'Sin permanencia.'})),
+el('div',{className:'card'},el('b',{textContent:'Anual'}),el('div',{innerHTML:'<span class="precio">$1,999</span> MXN/año'}),el('p',{innerHTML:'<span class="tachado">Normal $2,388</span> · ahorras $389'}))),
+el('p',{className:'mini',textContent:'Crea tu cuenta y paga con el mismo correo: tu acceso se activa solo. Solo si pagaste con otro correo, avísanos a soporte.'}),el('div',{className:'acts'},...botonesPago(),el('a',{className:'btn',href:SOPORTE,target:'_blank',rel:'noopener',textContent:'Soporte'})),
+el('h3',{textContent:'Reseñas'}),landingResenas(),
+el('h3',{textContent:'Preguntas frecuentes'}),...faq.map(([q,a])=>el('details',{className:'card'},el('summary',{textContent:q}),el('p',{textContent:a}))))]}
+
 function authView(){
+const nombre=el('input',{placeholder:'Tu nombre',autocomplete:'name',required:authMode==='signup'});
 const email=el('input',{type:'email',placeholder:'correo@ejemplo.com',required:true,autocomplete:'email'});
 const pass=el('input',{type:'password',placeholder:'Contraseña (mín. 6 caracteres)',required:true,minLength:6,autocomplete:authMode==='login'?'current-password':'new-password'});
+const acepta=el('input',{type:'checkbox',required:authMode==='signup'});
 const msg=el('p',{className:'msg',role:'status'});
 const submit=el('button',{className:'pri',type:'submit',textContent:authMode==='login'?'Entrar':'Crear cuenta'});
 const toggle=btn(authMode==='login'?'¿No tienes cuenta? Regístrate':'Ya tengo cuenta',()=>{authMode=authMode==='login'?'signup':'login';render()});
+const recuperar=btn('Olvidé mi contraseña',async()=>{if(!email.value.trim()){msg.textContent='Escribe tu correo y toca otra vez.';return}
+try{const {error}=await sb.auth.resetPasswordForEmail(email.value.trim(),{redirectTo:location.href});if(error)throw error;msg.textContent='Te enviamos un correo para restablecer tu contraseña.'}catch(err){msg.textContent=errorEs(err)}});
 const fm=el('form',{onsubmit:async e=>{
 e.preventDefault();msg.textContent='';
+if(authMode==='signup'&&!acepta.checked){msg.textContent='Marca la casilla para aceptar los Términos y el Aviso de Privacidad.';return}
 if(!sb){msg.textContent='No se pudo cargar el inicio de sesión. Revisa tu conexión y recarga la página.';return}
 submit.disabled=true;
 try{
-if(authMode==='login'){
-const {error}=await sb.auth.signInWithPassword({email:email.value.trim(),password:pass.value});
-if(error)throw error;
-}else{
-const {data,error}=await sb.auth.signUp({email:email.value.trim(),password:pass.value});
-if(error)throw error;
-if(!data.session)msg.textContent='Cuenta creada. Revisa tu correo para confirmarla y luego entra.';
-}
-}catch(err){msg.textContent=err.message||'No se pudo completar.'}
+if(authMode==='login'){const {error}=await sb.auth.signInWithPassword({email:email.value.trim(),password:pass.value});if(error)throw error}
+else{const {data,error}=await sb.auth.signUp({email:email.value.trim(),password:pass.value,options:{data:{nombre:nombre.value.trim()}}});if(error)throw error;
+if(!data.session)msg.textContent='Cuenta creada. Revisa tu correo para confirmarla y luego entra.'}
+}catch(err){msg.textContent=errorEs(err)}
 submit.disabled=false;
-}},el('h3',{textContent:authMode==='login'?'🔐 BrokIA · Iniciar sesión':'🔐 BrokIA · Crear cuenta nueva'}),
+}},el('h3',{textContent:authMode==='login'?'BrokIA · Iniciar sesión':'BrokIA · Crear cuenta nueva'}),
+...(authMode==='signup'?[el('label',{},'Tu nombre',nombre)]:[]),
 el('label',{},'Correo',email),el('label',{},'Contraseña',pass),
-el('div',{className:'acts'},submit,toggle),msg);
-return [el('div',{className:'card auth'},fm)];
+...(authMode==='signup'?[el('label',{className:'check'},acepta,el('span',{},'Acepto los ',el('button',{type:'button',textContent:'Términos',onclick:e=>{e.preventDefault();abrirLegal('terminos')}}),' y el ',el('button',{type:'button',textContent:'Aviso de Privacidad',onclick:e=>{e.preventDefault();abrirLegal('privacidad')}})))]:[]),
+el('div',{className:'acts'},submit,toggle,...(authMode==='login'?[recuperar]:[])),msg,
+el('p',{className:'mini'},el('button',{type:'button',textContent:'Aviso de Privacidad',onclick:()=>abrirLegal('privacidad')}),' · ',el('button',{type:'button',textContent:'Términos',onclick:()=>abrirLegal('terminos')})));
+return [...landing(),el('div',{className:'card auth'},fm)];
 }
 async function enterSession(user){
-sessionUser=user;authChecked=true;
-if(user&&pulledFor!==user.id){pulledFor=user.id;await pullCloud()}
-if(!user){pulledFor=null;setSync('')}
+const prev=sessionUser;sessionUser=user;authChecked=true;
+if(user){activada=null;render();await verificarActivacion();
+if(activada&&!accesoVencido()&&pulledFor!==user.id){pulledFor=user.id;loadLocal(user.id);await pullCloud();await cargarMiResena()}}
+if(!user){pulledFor=null;activada=null;venceEn=null;planActiva=null;db=empty();localUpdatedAt=null;miResena=null;setSync('')}
 render();
 }
-const ICONS={inicio:'🏠',contactos:'👥',propiedades:'🏡',visitas:'👀',ofertas:'🤝',rentas:'🔑',pagos:'💰',tareas:'✅',agenda:'📅',gastos:'🧾',plantillas:'📋'};
+const ICONS={inicio:'<path d="M4 11 12 4l8 7M6 10v10h12V10"/>',contactos:'<circle cx="9" cy="8" r="3"/><path d="M3 20c1-4 11-4 12 0M16 5a3 3 0 0 1 0 6M18 15c2 1 3 2 3 5"/>',propiedades:'<path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6M4 21h16"/>',visitas:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',ofertas:'<path d="M8 12 4 8l3-3 4 4M16 12l4-4-3-3-4 4M8 12l4 4a2 2 0 0 0 3 0l1-1"/>',rentas:'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14 9l2 2"/>',pagos:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',tareas:'<path d="m4 12 5 5L20 6"/>',agenda:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',gastos:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2Z"/><path d="M9 8h6M9 12h6"/>',plantillas:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>'};
 function render(){
 $('#salirBtn').hidden=!sessionUser;
 if(!authChecked){$('#nav').replaceChildren();$('#m').replaceChildren(el('div',{className:'card auth'},el('h3',{textContent:'Cargando…'})));return}
 if(!sessionUser){$('#nav').replaceChildren();$('#m').replaceChildren(...authView());return}
-$('#nav').replaceChildren(...['inicio','contactos','propiedades','visitas','ofertas','rentas','pagos','tareas','agenda','gastos','plantillas'].map(k=>{const b=el('button',{onclick:()=>{if(k==='plantillas'){location.href='plantillas.html';return}view=k;q='';render()}},el('span',{className:'ico',textContent:ICONS[k]||'•'}),el('span',{textContent:S[k]?.[0]||(k==='agenda'?'Agenda':k==='plantillas'?'Plantillas':'Inicio')}));b.setAttribute('aria-current',k===view);return b}));
+if(activada===null){$('#nav').replaceChildren();$('#m').replaceChildren(el('div',{className:'card auth'},el('h3',{textContent:'Verificando tu activación…'})));return}
+if(accesoVencido()){$('#nav').replaceChildren();$('#m').replaceChildren(...activacionView());return}
+$('#nav').replaceChildren(...['inicio','contactos','propiedades','visitas','ofertas','rentas','pagos','tareas','agenda','gastos','plantillas'].map(k=>{const b=el('button',{onclick:()=>{if(k==='plantillas'){location.href='plantillas.html';return}view=k;q='';render()}},el('span',{className:'ico',innerHTML:'<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[k]||'')+'</svg>'}),el('span',{textContent:S[k]?.[0]||(k==='agenda'?'Agenda':k==='plantillas'?'Plantillas':'Inicio')}));b.setAttribute('aria-current',k===view);return b}));
 $('#m').replaceChildren(...(view==='inicio'?home():view==='agenda'?agenda():list(view)))}
-$('#salirBtn').addEventListener('click',async()=>{if(sb)await sb.auth.signOut()});
+$('#salirBtn').addEventListener('click',async()=>{const uid=sessionUser?.id;try{await pushCloud()}catch{}if(sb)await sb.auth.signOut();if(uid)try{localStorage.removeItem(cacheKey(uid))}catch{}db=empty();localUpdatedAt=null;miResena=null;view='inicio';render()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&sessionUser)pushCloud()});
 render();
 (async()=>{
@@ -259,7 +348,7 @@ await enterSession(session?.user||null);
 sb.auth.onAuthStateChange(async(_e,s)=>{await enterSession(s?.user||null)});
 })();
 </script><dialog id="dlgColores" aria-label="Elegir colores">
-<h3>🎨 Colores</h3>
+<h3>Colores</h3>
 <button type="button" class="tema-op" data-tema="interverso">InterVerso<span class="muestras"><i style="background:#020617"></i><i style="background:#00b4ff"></i><i style="background:#f57c0a"></i></span></button>
 <button type="button" class="tema-op" data-tema="naranja">Naranja<span class="muestras"><i style="background:#17110d"></i><i style="background:#f57c0a"></i><i style="background:#fff6ec"></i></span></button>
 <button type="button" class="tema-op" data-tema="claro">Claro<span class="muestras"><i style="background:#ffffff"></i><i style="background:#00b4ff"></i><i style="background:#ff8a00"></i></span></button>
