@@ -15,14 +15,14 @@
 <meta name="twitter:title" content="48 plantillas de BrokIA para asesores inmobiliarios · AppIA - 2026">
 <meta name="twitter:description" content="48 plantillas de BrokIA para asesores inmobiliarios. AppIA - 2026.">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script>try{var t=localStorage.getItem('appinmo_tema');if(['interverso','naranja','claro'].includes(t))document.documentElement.dataset.tema=t}catch(e){}</script>
+<script>try{var t=localStorage.getItem('appinmo_tema');var m={interverso:'bosque',naranja:'loto',claro:'pistacho'};if(m[t]){t=m[t];localStorage.setItem('appinmo_tema',t)}if(['pistacho','loto','bosque'].includes(t)&&t!=='pistacho')document.documentElement.dataset.tema=t}catch(e){}</script>
 <style>
-:root{--bg1:#0a2a4d;--bg2:#020617;--card:#0d2142;--ink:#ffffff;--mut:#a9c6e8;--line:#1e3d66;--soft:#0a2a4d;--softline:#155e8a;--softink:#cdeeff;--head1:#020617;--head2:#0a2a4d;--ac:#00b4ff;--ac2:#22d3ee;--onac:#02101f;--or:#f57c0a;--or2:#ff8a00;--inputbg:#0a1b33;--shadow:rgba(0,0,0,.45);--link:#22d3ee;--h3:#ffffff}
-:root[data-tema=naranja]{--bg1:#fff6ec;--bg2:#f7f4f1;--card:#ffffff;--ink:#221a14;--mut:#6f6259;--line:#f0e0d0;--soft:#fff2e3;--softline:#ffd9ae;--softink:#6b3d10;--head1:#17110d;--head2:#2b1c10;--ac:#f57c0a;--ac2:#ff9a2e;--onac:#1d1206;--or:#f57c0a;--or2:#ff9a2e;--inputbg:#ffffff;--shadow:rgba(90,50,10,.12);--link:#b85a00;--h3:#2b1c10}
-:root[data-tema=claro]{--bg1:#e3f2ff;--bg2:#f7fbff;--card:#ffffff;--ink:#0a1628;--mut:#4a6285;--line:#cfe4f7;--soft:#e8f6ff;--softline:#a8dcff;--softink:#075985;--head1:#020617;--head2:#0a2a4d;--ac:#0284c7;--ac2:#00b4ff;--onac:#ffffff;--or:#f57c0a;--or2:#ff8a00;--inputbg:#ffffff;--shadow:rgba(10,42,77,.14);--link:#0284c7;--h3:#0a2a4d}
-#coloresBtn{margin-left:auto;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:20px;padding:7px 14px;min-height:38px;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+:root{--bg1:#F4FDCE;--bg2:#F7F4D5;--card:#fffef6;--ink:#0A3323;--mut:#55663f;--line:#d9e2b8;--soft:#eef6d8;--softline:#839958;--softink:#384704;--head1:#F7F4D5;--head2:#F4FDCE;--headink:#0A3323;--ac:#839958;--ac2:#a9bf7a;--onac:#0A3323;--or:#F98093;--or2:#f9a8b8;--onpri:#4a0f1c;--inputbg:#ffffff;--shadow:rgba(10,51,35,.14);--link:#4c6b1f;--h3:#0A3323}
+:root[data-tema=loto]{--bg1:#ffe9ee;--bg2:#F7F4D5;--card:#fffafa;--ink:#40202a;--mut:#7a5560;--line:#f3cdd4;--soft:#fff0f3;--softline:#F98093;--softink:#7c2438;--head1:#fff0f3;--head2:#F7F4D5;--headink:#0A3323;--ac:#F98093;--ac2:#f9a8b8;--onac:#4a0f1c;--or:#839958;--or2:#a9bf7a;--onpri:#0A3323;--inputbg:#ffffff;--shadow:rgba(124,36,56,.14);--link:#b83a55;--h3:#5c1f30}
+:root[data-tema=bosque]{--bg1:#0A3323;--bg2:#062117;--card:#0f3a29;--ink:#F7F4D5;--mut:#c9d6ae;--line:#2c5a42;--soft:#143f2c;--softline:#839958;--softink:#F4FDCE;--head1:#F7F4D5;--head2:#e9f2c9;--headink:#0A3323;--ac:#839958;--ac2:#a9bf7a;--onac:#0A3323;--or:#F98093;--or2:#f9a8b8;--onpri:#4a0f1c;--inputbg:#0c2f20;--shadow:rgba(0,0,0,.45);--link:#f9a8b8;--h3:#F7F4D5}
+#coloresBtn{margin-left:auto;background:transparent;color:var(--headink);border:1px solid var(--softline);border-radius:20px;padding:7px 14px;min-height:38px;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 #dlgColores{width:min(420px,94vw);border:0;border-radius:22px;padding:22px;background:var(--card);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.45)}
-#dlgColores::backdrop{background:#02061799}
+#dlgColores::backdrop{background:rgba(10,51,35,.6)}
 #dlgColores h3{margin:0 0 6px}
 .tema-op{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--inputbg);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:13px 15px;margin-top:10px;cursor:pointer;font:inherit;font-weight:700;min-height:52px}
 .tema-op[aria-pressed=true]{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
@@ -34,13 +34,13 @@
 body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2) 320px);background-color:var(--bg2);color:var(--ink);font:15px/1.55 Manrope,system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
 button,input,textarea,select{font:inherit;color:inherit}
 button,.btn{border:1px solid var(--line);background:var(--card);border-radius:13px;padding:9px 15px;min-height:44px;cursor:pointer;text-decoration:none;color:var(--ink);font-weight:600}
-.pri{background:linear-gradient(135deg,var(--or2),var(--or));border-color:var(--or);color:#1d1206;font-weight:800;box-shadow:0 6px 16px var(--shadow)}
+.pri{background:linear-gradient(135deg,var(--or2),var(--or));border-color:var(--or);color:var(--onpri);font-weight:800;box-shadow:0 6px 16px var(--shadow)}
 :focus-visible{outline:3px solid var(--ac);outline-offset:1px}
 input:not([type=checkbox]),textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--inputbg);color:var(--ink);font-size:16px}
 textarea{min-height:76px;resize:vertical}
-header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:calc(16px + env(safe-area-inset-top,0px)) 20px 16px;background:linear-gradient(135deg,var(--head1),var(--head2));color:#fff;border-bottom:4px solid var(--ac)}
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:calc(16px + env(safe-area-inset-top,0px)) 20px 16px;background:linear-gradient(135deg,var(--head1),var(--head2));color:var(--headink);border-bottom:4px solid var(--ac)}
 h1{font-family:Fraunces,Georgia,serif;font-size:24px;margin:0;font-weight:700;flex:1 1 260px}h1::before{content:'📋 '}
-header input{flex:1 1 220px;max-width:360px;width:auto!important}
+header input{flex:1 1 220px;max-width:360px;width:auto!important;background:#ffffff;color:#0A3323}
 .aviso{margin:14px 16px 0;padding:11px 14px;background:var(--soft);border:1px solid var(--softline);border-radius:14px;font-size:13.5px;color:var(--softink)}
 main{display:grid;grid-template-columns:230px 320px minmax(0,1fr);min-height:75vh}
 nav,#list{border-right:1px solid var(--line);padding:12px}
@@ -63,8 +63,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1p
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 #back{display:none}
 dialog{width:min(560px,94vw);border:0;border-radius:22px;padding:22px;background:var(--card);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.45)}
-dialog::backdrop{background:#02061799}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0a2a4d;color:#fff;padding:10px 18px;border-radius:8px;z-index:9;max-width:92vw}
+dialog::backdrop{background:rgba(10,51,35,.6)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0A3323;color:#F7F4D5;padding:10px 18px;border-radius:8px;z-index:9;max-width:92vw}
 #toast:empty{display:none}
 footer{padding:20px 16px calc(26px + env(safe-area-inset-bottom,0px));text-align:center;color:var(--mut);font-size:13px}
 @media(max-width:900px){
@@ -174,14 +174,14 @@ renderNav();renderList();renderEd();
 </script>
 <dialog id="dlgColores" aria-label="Elegir colores">
 <h3>🎨 Colores</h3>
-<button type="button" class="tema-op" data-tema="interverso">InterVerso<span class="muestras"><i style="background:#020617"></i><i style="background:#00b4ff"></i><i style="background:#f57c0a"></i></span></button>
-<button type="button" class="tema-op" data-tema="naranja">Naranja<span class="muestras"><i style="background:#17110d"></i><i style="background:#f57c0a"></i><i style="background:#fff6ec"></i></span></button>
-<button type="button" class="tema-op" data-tema="claro">Claro<span class="muestras"><i style="background:#ffffff"></i><i style="background:#00b4ff"></i><i style="background:#ff8a00"></i></span></button>
+<button type="button" class="tema-op" data-tema="pistacho">Pistacho<span class="muestras"><i style="background:#F7F4D5"></i><i style="background:#839958"></i><i style="background:#F98093"></i></span></button>
+<button type="button" class="tema-op" data-tema="loto">Loto<span class="muestras"><i style="background:#fff0f3"></i><i style="background:#F98093"></i><i style="background:#839958"></i></span></button>
+<button type="button" class="tema-op" data-tema="bosque">Bosque<span class="muestras"><i style="background:#0A3323"></i><i style="background:#839958"></i><i style="background:#F98093"></i></span></button>
 <button type="button" class="pri cerrar" id="coloresCerrar">Listo</button>
 </dialog>
 <script>
 (()=>{const K='appinmo_tema',dlg=document.getElementById('dlgColores');
-const actual=()=>document.documentElement.dataset.tema||'interverso';
+const actual=()=>document.documentElement.dataset.tema||'pistacho';
 const marcar=()=>dlg.querySelectorAll('.tema-op').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tema===actual()));
 document.getElementById('coloresBtn').addEventListener('click',()=>{marcar();dlg.showModal()});
 dlg.querySelectorAll('.tema-op').forEach(b=>b.addEventListener('click',()=>{document.documentElement.dataset.tema=b.dataset.tema;try{localStorage.setItem(K,b.dataset.tema)}catch(e){}marcar()}));
