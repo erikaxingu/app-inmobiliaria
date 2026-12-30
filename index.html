@@ -19,14 +19,14 @@
 .tema-op .muestras i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(127,127,127,.4)}
 #dlgColores .cerrar{margin-top:16px;width:100%}
 #salirBtn{margin-left:0}
-#dlgInstalar{width:min(430px,94vw);text-align:center;padding:28px 24px;background:linear-gradient(160deg,var(--card),var(--soft));border:2px solid var(--softline)}
-#dlgInstalar .instLogo{width:104px;height:104px;object-fit:contain;background:#F7F4D5;border-radius:26px;padding:10px;box-shadow:0 12px 28px var(--shadow)}
-#dlgInstalar h3{font-size:25px;margin:14px 0 6px}
-#dlgInstalar p{color:var(--mut);margin:0 auto 14px;max-width:340px}
+#dlgInstalar,#dlgNotif{width:min(430px,94vw);text-align:center;padding:28px 24px;background:linear-gradient(160deg,var(--card),var(--soft));border:2px solid var(--softline)}
+#dlgInstalar .instLogo,#dlgNotif .instLogo{width:104px;height:104px;object-fit:contain;background:#F7F4D5;border-radius:26px;padding:10px;box-shadow:0 12px 28px var(--shadow)}
+#dlgInstalar h3,#dlgNotif h3{font-size:25px;margin:14px 0 6px}
+#dlgInstalar p,#dlgNotif p{color:var(--mut);margin:0 auto 14px;max-width:340px}
 #dlgInstalar .instPasos{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px 14px 36px;margin:14px 0;color:var(--ink)}
 #dlgInstalar .instPasos li{margin:7px 0}
-#dlgInstalar .acts{justify-content:center}
-#dlgInstalar .acts button{flex:1}
+#dlgInstalar .acts,#dlgNotif .acts{justify-content:center}
+#dlgInstalar .acts button,#dlgNotif .acts button{flex:1}
 [hidden]{display:none!important}
 .sync{max-width:920px;margin:8px auto 0;padding:0 16px;font-size:12.5px;color:var(--mut);text-align:right;min-height:18px}
 .auth{max-width:440px;margin:34px auto 0;padding:26px 24px}
@@ -70,6 +70,7 @@ footer a{color:var(--link);font-weight:800}
 .landing{max-width:920px;margin:auto;padding:8px 16px 30px}.hero{text-align:center;padding:34px 18px 26px}.hero h1{font-family:Fraunces,Georgia,serif;font-size:clamp(34px,7vw,58px);line-height:1.05;margin:10px 0}.hero p{max-width:680px;margin:12px auto;color:var(--mut);font-size:17px}.eyebrow{letter-spacing:.18em;text-transform:uppercase;font-size:12px;font-weight:800;color:var(--link)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.grid .card{margin:0}.precio{font-family:Fraunces,Georgia,serif;font-size:42px}.tachado{text-decoration:line-through;color:var(--mut)}details.card summary{cursor:pointer;font-weight:800}.stars{display:flex;gap:4px}.stars button{border:0;background:transparent;font-size:30px;padding:2px;min-height:44px;color:var(--mut)}.stars button.on{color:#F98093}.legal{max-height:82dvh;overflow:auto;text-align:left}.legal h3{margin-top:18px}.check{display:flex;gap:10px;align-items:flex-start}.check input{width:auto;margin-top:5px}.vacio{text-align:center;color:var(--mut);padding:26px 16px}.mini{font-size:13px;color:var(--mut)}.trial{border:2px solid var(--or);background:var(--soft);color:var(--softink)}.trial.urgente{border-color:var(--or);box-shadow:0 8px 24px var(--shadow)}.trial b{font-size:18px}
 .bienvenida{display:flex;gap:14px;align-items:center}.avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;border:3px solid var(--ac)}.avatarIni{width:64px;height:64px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--ac2),var(--ac));color:var(--onac);font-family:Fraunces,Georgia,serif;font-size:26px;font-weight:700}.bienvenida h3{margin:0}.avatarPrev{width:110px;height:110px;border-radius:50%;object-fit:cover;display:block;margin:10px 0;border:3px solid var(--ac)}
 .imgBox{margin:14px 0;padding:12px;border:1px dashed var(--softline);border-radius:14px;background:var(--soft)}.imgPrev{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin:10px 0}.propThumb{display:block;width:100%;height:190px;object-fit:cover;border-radius:14px;margin:10px 0;cursor:pointer}.imgGrande{display:block;width:100%;max-height:70dvh;object-fit:contain;border-radius:14px}
+.switch{display:flex;align-items:center;gap:10px;font-weight:700}.switch input{width:auto;transform:scale(1.35);margin:0}.notifCard{border:2px solid var(--softline)}
 @media(max-width:560px){nav{grid-template-columns:repeat(3,1fr)}header{font-size:22px}}
 </style></head><body>
 <header><span class="titulo"><img class="logo" src="logo-brokia.png" alt="">BrokIA</span><button id="coloresBtn" type="button">Tema</button><button id="salirBtn" type="button" hidden>Cerrar sesión</button></header>
@@ -85,6 +86,12 @@ footer a{color:var(--link);font-weight:800}
 <p>Agrega BrokIA a tu pantalla de inicio y entra directo desde tu teléfono, como una app.</p>
 <ol class="instPasos" id="instPasos" hidden></ol>
 <div class="acts"><button type="button" class="pri" id="instAgregar">Agregar a mi inicio</button><button type="button" id="instAhoraNo">Ahora no</button></div>
+</dialog>
+<dialog id="dlgNotif" aria-labelledby="notifTitulo">
+<img class="instLogo" src="logo-brokia.png" alt="Logo de BrokIA">
+<h3 id="notifTitulo">🔔 Activa tus recordatorios</h3>
+<p id="notifTexto">BrokIA te avisa 1 día antes y 1 hora antes de tus visitas, pendientes, cumpleaños y cobranza.</p>
+<div class="acts"><button type="button" class="pri" id="notifActivar">Activar notificaciones</button><button type="button" id="notifAhoraNo">Ahora no</button></div>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -111,14 +118,14 @@ const rname=r=>(byId('propiedades',r?.prop)?.nombre||'')+' / '+(byId('contactos'
 const opts=t=>db[REF[t]].map(x=>[x.id,t==='renta'?rname(x):x.nombre]);
 let db={},view='inicio',q='',locked=false,localUpdatedAt=null,miResena=null,resenaEditando=false,estrellasSel=0,installPrompt=null;
 const valid=o=>o&&Object.keys(S).every(k=>Array.isArray(o[k]));
-const empty=()=>({...Object.fromEntries(Object.keys(S).map(k=>[k,[]])),prefs:{tema:null,plantillas:null,perfil:null}});
-function ensurePrefs(){if(!db.prefs||typeof db.prefs!=='object')db.prefs={tema:null,plantillas:null,perfil:null};if(!db.prefs.perfil||typeof db.prefs.perfil!=='object')db.prefs.perfil={}}
+const empty=()=>({...Object.fromEntries(Object.keys(S).map(k=>[k,[]])),prefs:{tema:null,plantillas:null,perfil:null,notificaciones:null}});
+function ensurePrefs(){if(!db.prefs||typeof db.prefs!=='object')db.prefs={tema:null,plantillas:null,perfil:null,notificaciones:null};if(!db.prefs.perfil||typeof db.prefs.perfil!=='object')db.prefs.perfil={};if(!db.prefs.notificaciones||typeof db.prefs.notificaciones!=='object')db.prefs.notificaciones={activas:false,unDiaAntes:true,unaHoraAntes:true}}
 function aplicarTema(t){if(!['pistacho','loto','bosque'].includes(t))return;document.documentElement.dataset.tema=t;try{localStorage.setItem('appinmo_tema',t)}catch{}}
 const nuevoId=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,10);
 db=empty(); // Nunca se lee una caché genérica: cada usuaria tiene la suya y se carga tras iniciar sesión.
 function loadLocal(uid){db=empty();localUpdatedAt=null;syncedAt=null;locked=false;try{const r=localStorage.getItem(cacheKey(uid));if(!r)return;const o=JSON.parse(r);if(!valid(o.datos))throw 0;db=o.datos;ensurePrefs();localUpdatedAt=o.actualizadoEn||null;syncedAt=o.sincronizadoEn||null;if(db.prefs.tema)aplicarTema(db.prefs.tema)}catch{db=empty();locked=true;alert('No se pudieron leer tus datos de este navegador. No se guardará nada para no sobrescribirlos.')}}
 function saveLocal(){if(!sessionUser)return;localUpdatedAt=new Date().toISOString();try{localStorage.setItem(cacheKey(sessionUser.id),JSON.stringify({datos:db,actualizadoEn:localUpdatedAt,sincronizadoEn:syncedAt}))}catch{alert('No se pudo guardar. Descarga un respaldo ahora.')}}
-function save(){if(locked)return;saveLocal();scheduleSync()}
+function save(){if(locked)return;saveLocal();scheduleSync();programarRecordatorios()}
 function setSync(t){const e=$('#syncEstado');if(e)e.textContent=t}
 const pendiente=()=>localUpdatedAt&&(!syncedAt||localUpdatedAt>syncedAt);
 function scheduleSync(){if(!sessionUser||accesoVencido())return;if(!sb||!navigator.onLine){setSync('Sin conexión · tus cambios están guardados en este teléfono y se subirán al volver internet');return}setSync('Guardando…');clearTimeout(syncTimer);syncTimer=setTimeout(pushCloud,800)}
@@ -313,7 +320,7 @@ el('div',{className:'imgBox'},el('b',{textContent:'Foto o avatar (opcional)'}),p
 lNombre,lInmo,lCiudad,lWa,lCorreo,lCumple,
 el('div',{className:'acts'},el('button',{className:'pri',textContent:'Guardar perfil'}),el('button',{type:'button',textContent:'Volver a Inicio',onclick:()=>{view='inicio';render()}})));
 const instCard=el('div',{className:'card'},el('b',{textContent:'📱 BrokIA en tu pantalla de inicio'}),el('p',{className:'mini',textContent:brokiaInstalada()?'Ya tienes BrokIA instalada como app en este dispositivo.':'Agrégala a tu inicio para entrar directo, como una app.'}),el('div',{className:'acts'},btn(brokiaInstalada()?'Ya está instalada':'Agregar a mi inicio',instalar,brokiaInstalada()?'':'pri')));
-return[fm,instCard]}
+return[fm,notifCard(),instCard]}
 function home(){const m=day().slice(0,7),vig=db.rentas.filter(r=>r.estado==='Vigente'),d=new Date(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
 const open=db.ofertas.filter(o=>!['Cerrada','Rechazada'].includes(o.estado)),month=(a,f)=>sum(a.filter(x=>x.fecha?.startsWith(m)),f);
 const k=[['Propiedades disponibles',db.propiedades.filter(p=>p.estado==='Disponible').length],['Contactos activos',db.contactos.filter(c=>c.etapa!=='Inactivo').length],['Visitas del mes',db.visitas.filter(v=>v.estado!=='Cancelada'&&v.fecha?.startsWith(m)).length],['Ofertas abiertas',open.length],['Comisiones cerradas del año',money(sum(db.ofertas.filter(o=>o.estado==='Cerrada'&&o.fecha?.startsWith(m.slice(0,4))),'comision'))],['Rentas vigentes',vig.length],['Cobrado este mes',money(sum(db.pagos.filter(p=>p.mes===m),'monto'))],['Gastos del mes',money(month(db.gastos,'monto'))]];
@@ -371,6 +378,112 @@ el('div',{className:'acts'},btn('Agregar visita este día',addVisita,'pri'),btn(
 ...(ev.length?ev.map(evCard):[el('div',{className:'card',textContent:'Sin eventos este día.'})]),
 el('p',{},btn('Pasar todas las próximas al teléfono',()=>icsEv(eventosProximos())))]}
 
+
+
+// ===== Notificaciones locales de recordatorios (sin servidor) =====
+// Honesto: sin servidor de push, los avisos se programan en este dispositivo
+// al abrir BrokIA. Si la app pasa mucho tiempo cerrada, el aviso llega al
+// volver a abrirla (antes de la cita). En iPhone solo funciona con BrokIA
+// agregada a la pantalla de inicio (iOS 16.4 o más nuevo).
+const NOTIF_RECHAZO='brokia_notif_rechazo';
+let notifTimer=null,notifInterval=null;
+const notifPrefs=()=>{ensurePrefs();return db.prefs.notificaciones};
+const notifSoportadas=()=>('Notification' in window)&&('serviceWorker' in navigator);
+const notifPermiso=()=>notifSoportadas()?Notification.permission:'unsupported';
+function notifEstadoTxt(){
+ if(!notifSoportadas())return esIOS()&&!brokiaInstalada()?'En iPhone, primero agrega BrokIA a tu pantalla de inicio y ábrela desde ahí para activar notificaciones (iOS 16.4 o más nuevo).':'Este navegador no soporta notificaciones.';
+ if(Notification.permission==='denied')return 'Las notificaciones están bloqueadas en este dispositivo. Actívalas en los ajustes de tu teléfono o navegador para BrokIA.';
+ if(Notification.permission==='granted')return notifPrefs().activas?'Recordatorios activos en este dispositivo.':'Permiso concedido; enciende el interruptor para recibir recordatorios.';
+ return 'Aún no activas las notificaciones en este dispositivo.'}
+async function pedirPermisoNotif(){
+ if(!notifSoportadas()){alert(notifEstadoTxt());return false}
+ if(esIOS()&&!brokiaInstalada()){alert('En iPhone, primero agrega BrokIA a tu pantalla de inicio y ábrela desde ahí. Después activa las notificaciones aquí.');return false}
+ let permiso=Notification.permission;
+ if(permiso==='default'){try{permiso=await Notification.requestPermission()}catch{permiso='denied'}}
+ if(permiso!=='granted'){alert(notifEstadoTxt());return false}
+ return true}
+async function activarNotificaciones(){
+ if(!await pedirPermisoNotif())return false;
+ ensurePrefs();db.prefs.notificaciones={...notifPrefs(),activas:true};
+ save();programarRecordatorios(true);
+ await mostrarAviso('🔔 Recordatorios activados','Te avisaré 1 día antes y 1 hora antes de tus citas, según tus preferencias.','brokia-activadas','perfil');
+ return true}
+async function mostrarAviso(titulo,cuerpo,tag,viewDestino='agenda'){
+ if(!notifSoportadas()||Notification.permission!=='granted')return false;
+ const opts={body:cuerpo,icon:'icono-192.png',badge:'icono-64.png',tag:tag||'brokia',renotify:true,data:{url:location.pathname+'?vista='+viewDestino}};
+ try{const reg=await navigator.serviceWorker.ready;await reg.showNotification(titulo,opts);return true}
+ catch{try{new Notification(titulo,opts);return true}catch{return false}}}
+// Eventos recordables: visitas, pendientes, cumpleaños y cobranza (día de pago).
+function eventosRecordables(){
+ const ev=[],ahora=new Date(),limite=new Date(ahora.getTime()+45*864e5);
+ const push=(id,fecha,hora,titulo,cuerpo,viewDestino,todoElDia=false)=>{if(!fecha)return;const cuando=new Date(fecha+'T'+(hora||'09:00')+':00');const expira=(hora&&!todoElDia)?cuando:new Date(fecha+'T23:59:59');if(isNaN(cuando)||expira<ahora||cuando>limite)return;ev.push({id,cuando,expira,titulo,cuerpo,viewDestino})};
+ (db.visitas||[]).filter(r=>r.estado==='Agendada').forEach(r=>push('visita-'+r.id,r.fecha,r.hora,'👁 Visita: '+rname(r).replace(/^ \/ | \/ $/g,''),'El '+fechaBonita(r.fecha)+(r.hora?' a las '+horaBonita(r.hora):'')+'. ¿Ya confirmaste por WhatsApp?','agenda'));
+ (db.tareas||[]).filter(r=>r.estado!=='Hecho').forEach(r=>push('pendiente-'+r.id,r.fecha,r.hora,'✓ Pendiente: '+(r.desc||''),'El '+fechaBonita(r.fecha)+(r.hora?' a las '+horaBonita(r.hora):'')+(r.notas?' · '+r.notas.trim():'')+'.','agenda'));
+ (db.contactos||[]).forEach(r=>{const i=cumpleInfo(r.nacimiento);if(i)push('cumple-'+r.id+'-'+i.fecha,i.fecha,'09:00','🎂 Cumpleaños: '+(r.nombre||''),'Cumple '+i.edad+' años el '+fechaBonita(i.fecha)+'. Felicítala por WhatsApp.','contactos')});
+ (db.rentas||[]).filter(r=>r.estado==='Vigente'&&r.dia).forEach(r=>{
+   for(let k=0;k<2;k++){const base=new Date(ahora.getFullYear(),ahora.getMonth()+k,1);const ultimo=new Date(base.getFullYear(),base.getMonth()+1,0).getDate();const fecha=base.getFullYear()+'-'+String(base.getMonth()+1).padStart(2,'0')+'-'+String(Math.min(Number(r.dia)||1,ultimo)).padStart(2,'0');
+   const mes=fecha.slice(0,7);if((db.pagos||[]).some(p=>p.renta===r.id&&p.mes===mes))continue;
+   push('cobranza-'+r.id+'-'+mes,fecha,'09:00','💳 Cobranza: '+rname(r).replace(/^ \/ | \/ $/g,''),'Día de pago el '+fechaBonita(fecha)+' · '+money(r.monto)+'. Registra el pago en Cobranza.','pagos')}});
+ return ev.sort((a,b)=>a.cuando-b.cuando)}
+function recordatoriosPendientes(){
+ const p=notifPrefs(),lista=[];
+ eventosRecordables().forEach(e=>{
+  if(p.unDiaAntes)lista.push({...e,aviso:new Date(e.cuando.getTime()-864e5),cuandoTxt:'mañana',tag:e.id+'-1d'});
+  if(p.unaHoraAntes)lista.push({...e,aviso:new Date(e.cuando.getTime()-36e5),cuandoTxt:'en 1 hora',tag:e.id+'-1h'})});
+ return lista.sort((a,b)=>a.aviso-b.aviso)}
+const notifYaKey=()=>sessionUser?'brokia_notif_avisados_'+sessionUser.id:null;
+function notifYa(){try{return JSON.parse(localStorage.getItem(notifYaKey())||'{}')}catch{return{}}}
+async function revisarRecordatorios(){
+ if(!sessionUser||accesoVencido()||!notifPrefs().activas||notifPermiso()!=='granted')return;
+ const ahora=new Date(),ya=notifYa();let cambio=false;
+ for(const r of recordatoriosPendientes()){
+  if(r.aviso>ahora)break;
+  if(ya[r.tag])continue;
+  if((r.expira||r.cuando)<ahora)continue; // la cita ya pasó: no avisar tarde (cumpleaños/cobranza valen todo el día)
+  const titulo=r.titulo+' ('+r.cuandoTxt+')';
+  if(await mostrarAviso(titulo,r.cuerpo,r.tag,r.viewDestino)){ya[r.tag]=ahora.toISOString();cambio=true}}
+ if(cambio){const limpio=Object.fromEntries(Object.entries(ya).filter(([,v])=>Date.now()-Date.parse(v)<60*864e5));try{localStorage.setItem(notifYaKey(),JSON.stringify(limpio))}catch{}}}
+function programarRecordatorios(revisarYa=false){
+ clearTimeout(notifTimer);clearInterval(notifInterval);
+ if(!sessionUser||accesoVencido()||!notifPrefs().activas||notifPermiso()!=='granted')return;
+ if(revisarYa)revisarRecordatorios();
+ notifInterval=setInterval(revisarRecordatorios,60000);
+ const ahora=new Date(),prox=recordatoriosPendientes().find(r=>r.aviso>ahora&&!notifYa()[r.tag]);
+ if(prox){const ms=Math.min(prox.aviso-ahora,6*36e5);notifTimer=setTimeout(()=>{revisarRecordatorios();programarRecordatorios()},Math.max(1000,ms))}}
+function cerrarInvitacionNotif(rechazo){const d=$('#dlgNotif');if(rechazo)try{localStorage.setItem(NOTIF_RECHAZO,String(Date.now()))}catch{}if(d?.open)d.close()}
+function invitarNotificaciones(){
+ if(!sessionUser||accesoVencido()||notifPrefs().activas)return;
+ if(notifPermiso()==='granted'||notifPermiso()==='denied')return;
+ const t=+localStorage.getItem(NOTIF_RECHAZO)||0;if(Date.now()-t<14*864e5)return;
+ const d=$('#dlgNotif');if(!d||d.open||document.querySelector('dialog[open]')){setTimeout(invitarNotificaciones,4000);return}
+ const iosSinInstalar=esIOS()&&!brokiaInstalada();
+ $('#notifTexto').textContent=iosSinInstalar?'En iPhone, los recordatorios funcionan con BrokIA en tu pantalla de inicio. Agrégala, ábrela desde ahí y activa las notificaciones en tu Perfil.':'BrokIA te avisa 1 día antes y 1 hora antes de tus visitas, pendientes, cumpleaños y cobranza.';
+ $('#notifActivar').textContent=iosSinInstalar?'Agregar a mi inicio':'Activar notificaciones';
+ d.showModal()}
+$('#notifAhoraNo')?.addEventListener('click',()=>cerrarInvitacionNotif(true));
+$('#dlgNotif')?.addEventListener('cancel',()=>{try{localStorage.setItem(NOTIF_RECHAZO,String(Date.now()))}catch{}});
+$('#notifActivar')?.addEventListener('click',async()=>{
+ if(esIOS()&&!brokiaInstalada()){cerrarInvitacionNotif(false);instalar();return}
+ cerrarInvitacionNotif(false);
+ if(await activarNotificaciones())render()});
+function notifCard(){
+ const p=notifPrefs();
+ const estado=el('p',{className:'mini',role:'status',textContent:notifEstadoTxt()});
+ const chk=(label,clave)=>{const i=el('input',{type:'checkbox',checked:!!p[clave]});i.addEventListener('change',()=>{ensurePrefs();db.prefs.notificaciones={...notifPrefs(),[clave]:i.checked};save();estado.textContent='Preferencia guardada. '+notifEstadoTxt()});return el('label',{className:'switch'},i,el('span',{textContent:label}))};
+ const toggle=el('input',{type:'checkbox',checked:!!p.activas&&notifPermiso()==='granted'});
+ toggle.addEventListener('change',async()=>{
+  if(toggle.checked){if(await activarNotificaciones()){render()}else{toggle.checked=false;estado.textContent=notifEstadoTxt()}}
+  else{ensurePrefs();db.prefs.notificaciones={...notifPrefs(),activas:false};save();programarRecordatorios();estado.textContent='Recordatorios apagados. Puedes encenderlos cuando quieras.'}});
+ const probar=btn('Probar aviso',async()=>{
+   if(notifPermiso()!=='granted'){if(!await activarNotificaciones()){estado.textContent=notifEstadoTxt();return}render();return}
+   await mostrarAviso('🔔 BrokIA','Así se verán tus recordatorios de citas.','brokia-prueba','agenda')});
+ return el('div',{className:'card notifCard'},el('b',{textContent:'🔔 Recordatorios de citas'}),
+ el('p',{className:'mini',textContent:'Avisos de visitas, pendientes, cumpleaños y cobranza en este dispositivo.'}),
+ el('label',{className:'switch'},toggle,el('span',{textContent:'Activar notificaciones'})),
+ chk('Avisarme 1 día antes','unDiaAntes'),chk('Avisarme 1 hora antes','unaHoraAntes'),
+ estado,
+ el('p',{className:'mini',textContent:'Sin servidor: los avisos se programan al abrir BrokIA; si pasa mucho tiempo cerrada, llegan al volver a abrirla antes de tu cita. En iPhone necesitas BrokIA en tu pantalla de inicio (iOS 16.4 o más nuevo). Para avisos garantizados con la app cerrada, pasa tus citas al calendario del teléfono desde Agenda.'}),
+ el('div',{className:'acts'},probar,btn('Agregar a mi inicio',instalar)))}
 
 const SOPORTE='https://wa.me/529995379406?text='+encodeURIComponent('Hola, necesito soporte con BrokIA');
 function errorEs(err){const m=(err?.message||'').toLowerCase();if(m.includes('invalid login'))return 'Correo o contraseña incorrectos.';if(m.includes('already registered')||m.includes('already exists'))return 'Ese correo ya tiene cuenta. Entra con tu contraseña.';if(m.includes('password'))return 'La contraseña debe tener al menos 6 caracteres.';if(m.includes('email'))return 'Escribe un correo válido.';if(m.includes('rate limit'))return 'Demasiados intentos. Espera unos minutos.';return 'No se pudo completar. Revisa tu conexión e inténtalo otra vez.'}
@@ -518,8 +631,8 @@ async function enterSession(user){
 const prev=sessionUser;sessionUser=user;authChecked=true;
 if(user){activada=null;render();await verificarActivacion();
 if(activada&&!accesoVencido()&&pulledFor!==user.id){pulledFor=user.id;loadLocal(user.id);await pullCloud();await cargarMiResena()}}
-if(!user){pulledFor=null;activada=null;venceEn=null;planActiva=null;db=empty();localUpdatedAt=null;miResena=null;setSync('')}
-render();
+if(!user){clearTimeout(notifTimer);clearInterval(notifInterval);pulledFor=null;activada=null;venceEn=null;planActiva=null;db=empty();localUpdatedAt=null;miResena=null;setSync('')}
+render();programarRecordatorios(true);setTimeout(invitarNotificaciones,2600);
 }
 const ICONS={inicio:'<path d="M4 11 12 4l8 7M6 10v10h12V10"/>',contactos:'<circle cx="9" cy="8" r="3"/><path d="M3 20c1-4 11-4 12 0M16 5a3 3 0 0 1 0 6M18 15c2 1 3 2 3 5"/>',propiedades:'<path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6M4 21h16"/>',visitas:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',ofertas:'<path d="M8 12 4 8l3-3 4 4M16 12l4-4-3-3-4 4M8 12l4 4a2 2 0 0 0 3 0l1-1"/>',rentas:'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14 9l2 2"/>',pagos:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',tareas:'<path d="m4 12 5 5L20 6"/>',agenda:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',gastos:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2Z"/><path d="M9 8h6M9 12h6"/>',plantillas:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',perfil:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>'};
 function render(){
@@ -531,7 +644,8 @@ if(accesoVencido()){$('#nav').replaceChildren();$('#m').replaceChildren(...activ
 $('#nav').replaceChildren(...['inicio','contactos','propiedades','visitas','ofertas','rentas','pagos','tareas','agenda','gastos','plantillas','perfil'].map(k=>{const b=el('button',{onclick:()=>{if(k==='plantillas'){location.href='plantillas.html';return}view=k;q='';render()}},el('span',{className:'ico',innerHTML:'<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[k]||'')+'</svg>'}),el('span',{textContent:S[k]?.[0]||(k==='agenda'?'Agenda':k==='plantillas'?'Plantillas':k==='perfil'?'Perfil':'Inicio')}));b.setAttribute('aria-current',k===view);return b}));
 $('#m').replaceChildren(...(view==='inicio'?home():view==='agenda'?agenda():view==='perfil'?perfilView():list(view)))}
 $('#salirBtn').addEventListener('click',async()=>{const uid=sessionUser?.id;try{await pushCloud()}catch{}if(sb)await sb.auth.signOut();if(uid)try{localStorage.removeItem(cacheKey(uid))}catch{}clearTimeout(syncTimer);db=empty();localUpdatedAt=null;syncedAt=null;miResena=null;view='inicio';setSync('');render()});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&sessionUser)pushCloud()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&sessionUser)pushCloud();if(document.visibilityState==='visible'&&sessionUser)programarRecordatorios(true)});
+{const v=new URLSearchParams(location.search).get('vista');if(['agenda','contactos','pagos','perfil'].includes(v))view=v}
 render();
 (async()=>{
 if(!sb){authChecked=true;render();return}
