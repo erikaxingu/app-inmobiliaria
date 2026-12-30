@@ -87,7 +87,7 @@ visitas:['Visitas',[P,C,['fecha','Fecha','date'],['hora','Hora','time'],['estado
 ofertas:['Ofertas',[P,C,['monto','Monto ofrecido ($)','number'],['comision','Mi comisión ($)','number'],['fecha','Fecha (actualízala al cerrar)','date'],['vence','Vence el apartado','date'],['estado','Estado',['Presentada','En negociación','Apartado','Cerrada','Rechazada']]]],
 rentas:['Rentas',[P,['cliente','Inquilino','cli'],['monto','Renta mensual ($)','number'],['dia','Día de pago (1 a 31)','number'],['inicio','Inicio','date'],['vence','Fin del contrato','date'],['estado','Estado',['Vigente','Renovada','Terminada']]]],
 pagos:['Cobranza',[['renta','Renta','renta'],['mes','Mes pagado','month'],['monto','Monto ($)','number'],['fecha','Fecha de pago','date']]],
-tareas:['Pendientes',[C,['desc','Pendiente'],['fecha','Fecha','date'],['estado','Estado',['Por hacer','Hecho']]]],
+tareas:['Pendientes',[C,['desc','Pendiente'],['fecha','Fecha','date'],['hora','Hora','time'],['notas','Notas / ubicación','area'],['estado','Estado',['Por hacer','Hecho']]]],
 gastos:['Gastos',[['desc','Concepto'],['monto','Monto ($)','number'],['fecha','Fecha','date']]]};
 const REF={cli:'contactos',prop:'propiedades',renta:'rentas'},MONEY=['precio','presupuesto','monto','comision'];
 const byId=(k,id)=>db[k].find(x=>x.id===id);
@@ -146,10 +146,20 @@ const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleD
 const money=n=>Number(n||0).toLocaleString('es-MX',{style:'currency',currency:'MXN'});
 const sum=(a,f)=>a.reduce((s,x)=>s+Number(x[f]||0),0);
 const cli=id=>byId('contactos',id);
-function wa(c,text){const t=(c?.tel||'').replace(/\D/g,'');if(!t)return '';
-return el('a',{className:'btn',textContent:'WhatsApp',target:'_blank',rel:'noopener',href:'https://wa.me/'+(t.length===10?'52':'')+t+'?text='+encodeURIComponent(text)})}
-function message(k,r,c){const n=c?.nombre||'',p=byId('propiedades',r.prop)?.nombre||'';
-if(k==='visitas')return `Hola ${n}, te confirmo la visita a ${p} el ${r.fecha} a las ${r.hora}. ¿Me confirmas tu asistencia?`;
+function wa(c,text){if(!c)return '';let t=(c.tel||'').replace(/\D/g,'');
+if(t.length===10)t='52'+t;else if(t.length===13&&t.startsWith('521'))t='52'+t.slice(3);
+if(!/^52\d{10}$/.test(t))return btn('WhatsApp',()=>alert('Este contacto no tiene un WhatsApp válido de 10 dígitos. Edítalo en Contactos para enviarle el recordatorio.'));
+return el('a',{className:'btn',textContent:'WhatsApp',title:'Enviar recordatorio por WhatsApp',target:'_blank',rel:'noopener',href:'https://wa.me/'+t+'?text='+encodeURIComponent(text)})}
+const fechaBonita=f=>f?new Date(f+'T12:00').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
+const horaBonita=h=>{if(!h)return '';const [hh,mm]=h.split(':').map(Number);if(!Number.isFinite(hh))return h;return ((hh+11)%12+1)+':'+String(mm||0).padStart(2,'0')+' '+(hh<12?'am':'pm')};
+function message(k,r,c){const n=(c?.nombre||'').trim(),prop=byId('propiedades',r.prop),p=prop?.nombre||'';
+const cuando=[r.fecha?'el '+fechaBonita(r.fecha):'',r.hora?'a las '+horaBonita(r.hora):''].filter(Boolean).join(' ');
+const extras=[];
+if(k==='visitas'&&prop?.zona)extras.push('Ubicación: '+prop.zona.trim());
+if(r.notas?.trim())extras.push((k==='visitas'?'Notas: ':'')+r.notas.trim());
+const cierre='¿Me confirmas?'+(extras.length?'\n\n'+extras.join('\n'):'');
+if(k==='visitas')return `Hola${n?' '+n:''}, te recuerdo nuestra visita${p?' a '+p:''}${cuando?' '+cuando:''}. ${cierre}`;
+if(k==='tareas')return `Hola${n?' '+n:''}, te recuerdo nuestra cita${r.desc?': '+r.desc.trim():''}${cuando?' '+cuando:''}. ${cierre}`;
 if(k==='ofertas')return `Hola ${n}, te escribo sobre la oferta por ${p}. ¿Podemos revisar el siguiente paso?`;
 if(k==='rentas')return `Hola ${n}, te escribo sobre la renta de ${p}. El contrato termina el ${r.vence}. ¿Platicamos sobre la renovación?`;
 if(k==='propiedades')return `Hola ${n}, te comparto avances sobre ${r.nombre}. ¿Cuándo podemos platicar?`;
@@ -245,14 +255,14 @@ function icsEv(list){if(!list.length)return alert('No hay citas próximas.');con
 function eventosDia(d){
 const ev=[];
 db.visitas.filter(r=>r.fecha===d&&r.estado!=='Cancelada').forEach(r=>ev.push({k:'visitas',r,fecha:d,hora:r.hora||'',id:'visita-'+r.id,titulo:'Visita: '+rname(r)}));
-db.tareas.filter(r=>r.fecha===d&&r.estado!=='Hecho').forEach(r=>ev.push({k:'tareas',r,fecha:d,hora:'',id:'pendiente-'+r.id,titulo:'Pendiente: '+(r.desc||'')}));
+db.tareas.filter(r=>r.fecha===d&&r.estado!=='Hecho').forEach(r=>ev.push({k:'tareas',r,fecha:d,hora:r.hora||'',id:'pendiente-'+r.id,titulo:'Pendiente: '+(r.desc||'')}));
 db.rentas.filter(r=>r.vence===d&&r.estado==='Vigente').forEach(r=>ev.push({k:'rentas',r,fecha:d,hora:'',id:'renta-'+r.id,titulo:'Vence contrato: '+rname(r)}));
 db.ofertas.filter(r=>r.vence===d&&!['Cerrada','Rechazada'].includes(r.estado)).forEach(r=>ev.push({k:'ofertas',r,fecha:d,hora:'',id:'oferta-'+r.id,titulo:'Vence apartado: '+rname(r)}));
 return ev.sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99'))}
 function eventosProximos(){
 const ev=[];
 db.visitas.filter(r=>r.estado!=='Cancelada'&&r.fecha>=day()).forEach(r=>ev.push({fecha:r.fecha,hora:r.hora||'',id:'visita-'+r.id,titulo:'Visita: '+rname(r)}));
-db.tareas.filter(r=>r.estado!=='Hecho'&&r.fecha>=day()).forEach(r=>ev.push({fecha:r.fecha,hora:'',id:'pendiente-'+r.id,titulo:'Pendiente: '+(r.desc||'')}));
+db.tareas.filter(r=>r.estado!=='Hecho'&&r.fecha>=day()).forEach(r=>ev.push({fecha:r.fecha,hora:r.hora||'',id:'pendiente-'+r.id,titulo:'Pendiente: '+(r.desc||'')}));
 db.rentas.filter(r=>r.estado==='Vigente'&&r.vence>=day()).forEach(r=>ev.push({fecha:r.vence,hora:'',id:'renta-'+r.id,titulo:'Vence contrato: '+rname(r)}));
 db.ofertas.filter(r=>!['Cerrada','Rechazada'].includes(r.estado)&&r.vence>=day()).forEach(r=>ev.push({fecha:r.vence,hora:'',id:'oferta-'+r.id,titulo:'Vence apartado: '+rname(r)}));
 return ev.sort((a,b)=>(a.fecha+(a.hora||'')).localeCompare(b.fecha+(b.hora||'')))}
