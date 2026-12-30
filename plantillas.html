@@ -45,7 +45,10 @@ button,.btn{border:1px solid var(--line);background:var(--card);border-radius:13
 :focus-visible{outline:3px solid var(--ac);outline-offset:1px}
 input:not([type=checkbox]),textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--inputbg);color:var(--ink);font-size:16px}
 textarea{min-height:76px;resize:vertical}
-header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:calc(16px + env(safe-area-inset-top,0px)) 20px 16px;background:linear-gradient(135deg,var(--head1),var(--head2));color:var(--headink);border-bottom:4px solid var(--ac)}
+.volver-bar{position:sticky;top:0;z-index:60;padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px;background:linear-gradient(135deg,var(--head1),var(--head2));border-bottom:1px solid var(--softline);box-shadow:0 4px 14px var(--shadow)}
+.volver-brokia{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:9px 16px;border:1px solid var(--or);border-radius:999px;background:linear-gradient(135deg,var(--or2),var(--or));color:var(--onpri);font-weight:800;text-decoration:none;box-shadow:0 6px 16px var(--shadow)}
+.volver-brokia:active{transform:translateY(1px)}
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:16px 20px;background:linear-gradient(135deg,var(--head1),var(--head2));color:var(--headink);border-bottom:4px solid var(--ac)}
 h1{font-family:Fraunces,Georgia,serif;font-size:24px;margin:0;font-weight:700;flex:1 1 260px}h1::before{content:'📋 '}
 header input{flex:1 1 220px;max-width:360px;width:auto!important;background:#ffffff;color:#0A3323}
 .aviso{margin:14px 16px 0;padding:11px 14px;background:var(--soft);border:1px solid var(--softline);border-radius:14px;font-size:13.5px;color:var(--softink)}
@@ -95,6 +98,7 @@ body.edit nav,body.edit #list{display:none}
 </style>
 </head>
 <body>
+<div class="volver-bar"><a class="volver-brokia" href="index.html">← Volver a BrokIA</a></div>
 <header>
 <h1>BrokIA · 48 plantillas para asesores inmobiliarios</h1>
 <input id="q" type="search" placeholder="Buscar en las 48 plantillas" aria-label="Buscar plantillas">
