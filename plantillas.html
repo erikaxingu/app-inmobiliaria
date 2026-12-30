@@ -26,7 +26,7 @@
 :root{--bg1:#F4FDCE;--bg2:#F7F4D5;--card:#fffef6;--ink:#0A3323;--mut:#55663f;--line:#d9e2b8;--soft:#eef6d8;--softline:#839958;--softink:#384704;--head1:#F7F4D5;--head2:#F4FDCE;--headink:#0A3323;--ac:#839958;--ac2:#a9bf7a;--onac:#0A3323;--or:#F98093;--or2:#f9a8b8;--onpri:#4a0f1c;--inputbg:#ffffff;--shadow:rgba(10,51,35,.14);--link:#4c6b1f;--h3:#0A3323}
 :root[data-tema=loto]{--bg1:#ffe9ee;--bg2:#F7F4D5;--card:#fffafa;--ink:#40202a;--mut:#7a5560;--line:#f3cdd4;--soft:#fff0f3;--softline:#F98093;--softink:#7c2438;--head1:#fff0f3;--head2:#F7F4D5;--headink:#0A3323;--ac:#F98093;--ac2:#f9a8b8;--onac:#4a0f1c;--or:#839958;--or2:#a9bf7a;--onpri:#0A3323;--inputbg:#ffffff;--shadow:rgba(124,36,56,.14);--link:#b83a55;--h3:#5c1f30}
 :root[data-tema=bosque]{--bg1:#0A3323;--bg2:#062117;--card:#0f3a29;--ink:#F7F4D5;--mut:#c9d6ae;--line:#2c5a42;--soft:#143f2c;--softline:#839958;--softink:#F4FDCE;--head1:#F7F4D5;--head2:#e9f2c9;--headink:#0A3323;--ac:#839958;--ac2:#a9bf7a;--onac:#0A3323;--or:#F98093;--or2:#f9a8b8;--onpri:#4a0f1c;--inputbg:#0c2f20;--shadow:rgba(0,0,0,.45);--link:#f9a8b8;--h3:#F7F4D5}
-#coloresBtn{margin-left:auto;background:transparent;color:var(--headink);border:1px solid var(--softline);border-radius:20px;padding:7px 14px;min-height:38px;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+#coloresBtn,#diaNocheBtn{margin-left:auto;background:transparent;color:var(--headink);border:1px solid var(--softline);border-radius:20px;padding:7px 14px;min-height:38px;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 #dlgColores{width:min(420px,94vw);border:0;border-radius:22px;padding:22px;background:var(--card);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.45)}
 #dlgColores::backdrop{background:rgba(10,51,35,.6)}
 #dlgColores h3{margin:0 0 6px}
@@ -35,6 +35,7 @@
 .tema-op .muestras{display:flex;gap:5px;margin-left:auto}
 .tema-op .muestras i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(127,127,127,.4)}
 #dlgColores .cerrar{margin-top:16px;width:100%}
+#diaNocheBtn{margin-left:0}
 
 *{box-sizing:border-box}
 body{margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2) 320px);background-color:var(--bg2);color:var(--ink);font:15px/1.55 Manrope,system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
@@ -90,6 +91,7 @@ body.edit nav,body.edit #list{display:none}
 <input id="q" type="search" placeholder="Buscar en las 48 plantillas" aria-label="Buscar plantillas">
 <button id="perfil">Mi perfil</button>
 <button id="coloresBtn" type="button">Tema</button>
+<button id="diaNocheBtn" type="button" aria-label="Cambiar a modo noche" aria-pressed="false" title="Día / Noche">🌙 Noche</button>
 </header>
 <p class="aviso"><b>No ingreses datos personales sensibles</b> (CURP, INE, datos bancarios, domicilios de clientes). Usa iniciales o nombres ficticios. Revisa precios, documentos y requisitos legales con tu notario o abogado. Los precios son orientativos; el avalúo formal lo hace un valuador.</p>
 <p id="syncEstado" aria-live="polite" style="margin:8px 16px 0;font-size:12.5px;color:var(--mut);text-align:right;min-height:18px"></p>
@@ -239,7 +241,7 @@ const actual=()=>document.documentElement.dataset.tema||'pistacho';
 const marcar=()=>dlg.querySelectorAll('.tema-op').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tema===actual()));
 document.getElementById('coloresBtn').addEventListener('click',()=>{marcar();dlg.showModal()});
 dlg.querySelectorAll('.tema-op').forEach(b=>b.addEventListener('click',()=>{document.documentElement.dataset.tema=b.dataset.tema;try{localStorage.setItem(K,b.dataset.tema)}catch(e){}if(window.__brokiaTema)window.__brokiaTema();marcar()}));
-document.getElementById('coloresCerrar').addEventListener('click',()=>dlg.close());})();
+document.getElementById('coloresCerrar').addEventListener('click',()=>dlg.close());const dn=document.getElementById('diaNocheBtn');const pintarDN=()=>{const noche=actual()==='bosque';dn.textContent=noche?'☀️ Día':'🌙 Noche';dn.setAttribute('aria-label',noche?'Cambiar a modo día':'Cambiar a modo noche');dn.setAttribute('aria-pressed',noche)};dn.addEventListener('click',()=>{const t=actual()==='bosque'?'pistacho':'bosque';document.documentElement.dataset.tema=t;try{localStorage.setItem(K,t)}catch(e){}if(window.__brokiaTema)window.__brokiaTema();pintarDN();marcar()});new MutationObserver(pintarDN).observe(document.documentElement,{attributes:true,attributeFilter:['data-tema']});pintarDN();})();
 </script>
 </body>
 </html>
