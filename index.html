@@ -8,7 +8,7 @@
 :root{--bg1:#0a2a4d;--bg2:#020617;--card:#0d2142;--ink:#ffffff;--mut:#a9c6e8;--line:#1e3d66;--soft:#0a2a4d;--softline:#155e8a;--softink:#cdeeff;--head1:#020617;--head2:#0a2a4d;--ac:#00b4ff;--ac2:#22d3ee;--onac:#02101f;--or:#f57c0a;--or2:#ff8a00;--inputbg:#0a1b33;--shadow:rgba(0,0,0,.45);--link:#22d3ee;--h3:#ffffff}
 :root[data-tema=interdata]{--bg1:#fff6ec;--bg2:#f7f4f1;--card:#ffffff;--ink:#221a14;--mut:#6f6259;--line:#f0e0d0;--soft:#fff2e3;--softline:#ffd9ae;--softink:#6b3d10;--head1:#17110d;--head2:#2b1c10;--ac:#f57c0a;--ac2:#ff9a2e;--onac:#1d1206;--or:#f57c0a;--or2:#ff9a2e;--inputbg:#ffffff;--shadow:rgba(90,50,10,.12);--link:#b85a00;--h3:#2b1c10}
 :root[data-tema=claro]{--bg1:#e3f2ff;--bg2:#f7fbff;--card:#ffffff;--ink:#0a1628;--mut:#4a6285;--line:#cfe4f7;--soft:#e8f6ff;--softline:#a8dcff;--softink:#075985;--head1:#020617;--head2:#0a2a4d;--ac:#0284c7;--ac2:#00b4ff;--onac:#ffffff;--or:#f57c0a;--or2:#ff8a00;--inputbg:#ffffff;--shadow:rgba(10,42,77,.14);--link:#0284c7;--h3:#0a2a4d}
-#coloresBtn{margin-left:auto;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:20px;padding:7px 14px;min-height:38px;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+#coloresBtn,#salirBtn{margin-left:auto;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:20px;padding:7px 14px;min-height:38px;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 #dlgColores{width:min(420px,94vw);border:0;border-radius:22px;padding:22px;background:var(--card);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.45)}
 #dlgColores::backdrop{background:#02061799}
 #dlgColores h3{margin:0 0 6px}
@@ -17,6 +17,13 @@
 .tema-op .muestras{display:flex;gap:5px;margin-left:auto}
 .tema-op .muestras i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(127,127,127,.4)}
 #dlgColores .cerrar{margin-top:16px;width:100%}
+#salirBtn{margin-left:0}
+[hidden]{display:none!important}
+.sync{max-width:920px;margin:8px auto 0;padding:0 16px;font-size:12.5px;color:var(--mut);text-align:right;min-height:18px}
+.auth{max-width:440px;margin:34px auto 0;padding:26px 24px}
+.auth h3{margin-top:0}
+.auth .acts button{flex:1}
+.auth .msg{font-size:13.5px;color:var(--softink);min-height:20px;margin:12px 0 0}
 
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.55 Manrope,system-ui,-apple-system,sans-serif;background:linear-gradient(180deg,var(--bg1),var(--bg2) 340px);background-color:var(--bg2);color:var(--ink);-webkit-text-size-adjust:100%}
@@ -46,13 +53,19 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:18px 16px calc(
 footer a{color:var(--link);font-weight:800}
 @media(max-width:560px){nav{grid-template-columns:repeat(3,1fr)}header{font-size:22px}}
 </style></head><body>
-<header><span class="titulo">Mi cartera inmobiliaria</span><button id="coloresBtn" type="button">🎨 Colores</button></header>
-<p class="aviso">No captures CURP, INE, datos bancarios ni domicilios de clientes. Valida precios, documentos y requisitos legales con tu notario o abogado. Tus datos viven solo en este navegador: descarga un respaldo cada semana.</p>
+<header><span class="titulo">Mi cartera inmobiliaria</span><button id="coloresBtn" type="button">🎨 Colores</button><button id="salirBtn" type="button" hidden>Cerrar sesión</button></header>
+<p class="aviso">No captures CURP, INE, datos bancarios ni domicilios de clientes. Valida precios, documentos y requisitos legales con tu notario o abogado. Tus datos se respaldan automáticamente en tu cuenta; también puedes descargar un respaldo cada semana.</p>
+<p class="sync" id="syncEstado" aria-live="polite"></p>
 <nav id="nav"></nav><main id="m"></main>
 <footer>Elaborado por InterData.mx — Guía independiente, no es un producto oficial de Anthropic.<br><a href="plantillas.html">Ver las 48 plantillas</a></footer>
 <dialog id="d"></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=s=>document.querySelector(s),KEY='inmo48_cartera';
+const SUPABASE_URL='https://zyqpdvktmkwxwnrlsdkz.supabase.co';
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp5cXBkdmt0bWt3eHducmxzZGt6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NjA0NjUsImV4cCI6MjExNDEzNjQ2NX0._-sVyBGjlvqU6nRmJ3WfM2HBz_nOYRuxMIZDTVCb2Ss';
+const sb=window.supabase?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+let sessionUser=null,authMode='login',authChecked=false,syncTimer=null,syncing=false,syncQueued=false,pulledFor=null;
 const C=['cliente','Contacto','cli'],P=['prop','Propiedad','prop'];
 const S={
 contactos:['Contactos',[['nombre','Nombre o alias'],['tel','WhatsApp (10 dígitos)','tel'],['tipo','Tipo',['Comprador','Propietario','Inquilino','Inversionista']],['etapa','Etapa',['Prospecto','En proceso','Cliente','Inactivo']],['interes','Interés (1 frío, 3 caliente)',['1','2','3']],['presupuesto','Presupuesto ($)','number'],['notas','Qué busca y notas','area']]],
@@ -71,7 +84,32 @@ let db={},view='inicio',q='',locked=false;
 const valid=o=>o&&Object.keys(S).every(k=>Array.isArray(o[k]));
 const empty=()=>Object.fromEntries(Object.keys(S).map(k=>[k,[]]));
 try{const r=localStorage.getItem(KEY);db=r?JSON.parse(r):empty();if(!valid(db))throw 0}catch{db=empty();locked=true;alert('No se pudieron leer tus datos. No se guardará nada para no sobrescribirlos.')}
-function save(){if(locked)return;try{localStorage.setItem(KEY,JSON.stringify(db))}catch{alert('No se pudo guardar. Descarga un respaldo ahora.')}}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch{alert('No se pudo guardar. Descarga un respaldo ahora.')}}
+function save(){if(locked)return;saveLocal();scheduleSync()}
+function setSync(t){const e=$('#syncEstado');if(e)e.textContent=t}
+function scheduleSync(){if(!sessionUser||!sb)return;clearTimeout(syncTimer);syncTimer=setTimeout(pushCloud,800)}
+async function pushCloud(){
+if(!sessionUser||!sb||locked)return;
+if(syncing){syncQueued=true;return}
+syncing=true;
+try{
+const {error}=await sb.from('inmo_backups').upsert({user_id:sessionUser.id,payload:db,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+if(error)throw error;
+setSync('☁️ Respaldo automático activo · '+new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}));
+}catch(err){console.warn('Respaldo automático:',err?.message||err);setSync('⚠️ No se pudo respaldar en la nube; tus datos siguen en este navegador.')}
+syncing=false;
+if(syncQueued){syncQueued=false;scheduleSync()}
+}
+async function pullCloud(){
+if(!sessionUser||!sb)return;
+try{
+const {data,error}=await sb.from('inmo_backups').select('payload').eq('user_id',sessionUser.id).maybeSingle();
+if(error)throw error;
+if(data&&valid(data.payload)){db=data.payload;locked=false;saveLocal();setSync('☁️ Respaldo automático activo')}
+else if(!locked&&Object.values(db).some(a=>a.length)){await pushCloud()}
+else setSync('☁️ Respaldo automático activo');
+}catch(err){console.warn('Descarga de respaldo:',err?.message||err);setSync('⚠️ No se pudo bajar tu respaldo; se muestran los datos de este navegador.')}
+}
 function el(t,p={},...k){const e=Object.assign(document.createElement(t),p);e.append(...k);return e}
 const btn=(t,f,c='')=>el('button',{textContent:t,onclick:f,className:c});
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('sv')};
@@ -130,10 +168,54 @@ function list(k){const box=el('div');
 const draw=()=>box.replaceChildren(...db[k].filter(r=>(Object.values(r).join(' ')+' '+rname(r.renta?byId('rentas',r.renta):r)).toLowerCase().includes(q)).map(r=>card(k,r)));
 const s=el('input',{type:'search',placeholder:'Buscar',value:q,oninput:()=>{q=s.value.toLowerCase();draw()}});draw();
 return [el('div',{className:'acts'},btn('Agregar',()=>{const miss=S[k][1].find(([,,t])=>REF[t]&&!db[REF[t]].length);miss?alert('Primero agrega un registro en '+S[REF[miss[2]]][0]+'.'):form(k,{})},'pri')),el('label',{},s),box]}
-const ICONS={inicio:'🏠',contactos:'👥',propiedades:'🏡',visitas:'📅',ofertas:'🤝',rentas:'🔑',pagos:'💰',tareas:'✅',gastos:'🧾'};
-function render(){$('#nav').replaceChildren(...['inicio',...Object.keys(S)].map(k=>{const b=el('button',{onclick:()=>{view=k;q='';render()}},el('span',{className:'ico',textContent:ICONS[k]||'•'}),el('span',{textContent:S[k]?.[0]||'Inicio'}));b.setAttribute('aria-current',k===view);return b}));
-$('#m').replaceChildren(...(view==='inicio'?home():list(view)))}
+function authView(){
+const email=el('input',{type:'email',placeholder:'correo@ejemplo.com',required:true,autocomplete:'email'});
+const pass=el('input',{type:'password',placeholder:'Contraseña (mín. 6 caracteres)',required:true,minLength:6,autocomplete:authMode==='login'?'current-password':'new-password'});
+const msg=el('p',{className:'msg',role:'status'});
+const submit=el('button',{className:'pri',type:'submit',textContent:authMode==='login'?'Entrar':'Crear cuenta'});
+const toggle=btn(authMode==='login'?'¿No tienes cuenta? Regístrate':'Ya tengo cuenta',()=>{authMode=authMode==='login'?'signup':'login';render()});
+const fm=el('form',{onsubmit:async e=>{
+e.preventDefault();msg.textContent='';
+if(!sb){msg.textContent='No se pudo cargar el inicio de sesión. Revisa tu conexión y recarga la página.';return}
+submit.disabled=true;
+try{
+if(authMode==='login'){
+const {error}=await sb.auth.signInWithPassword({email:email.value.trim(),password:pass.value});
+if(error)throw error;
+}else{
+const {data,error}=await sb.auth.signUp({email:email.value.trim(),password:pass.value});
+if(error)throw error;
+if(!data.session)msg.textContent='Cuenta creada. Revisa tu correo para confirmarla y luego entra.';
+}
+}catch(err){msg.textContent=err.message||'No se pudo completar.'}
+submit.disabled=false;
+}},el('h3',{textContent:authMode==='login'?'🔐 Iniciar sesión':'🔐 Crear cuenta nueva'}),
+el('label',{},'Correo',email),el('label',{},'Contraseña',pass),
+el('div',{className:'acts'},submit,toggle),msg);
+return [el('div',{className:'card auth'},fm)];
+}
+async function enterSession(user){
+sessionUser=user;authChecked=true;
+if(user&&pulledFor!==user.id){pulledFor=user.id;await pullCloud()}
+if(!user){pulledFor=null;setSync('')}
 render();
+}
+const ICONS={inicio:'🏠',contactos:'👥',propiedades:'🏡',visitas:'📅',ofertas:'🤝',rentas:'🔑',pagos:'💰',tareas:'✅',gastos:'🧾'};
+function render(){
+$('#salirBtn').hidden=!sessionUser;
+if(!authChecked){$('#nav').replaceChildren();$('#m').replaceChildren(el('div',{className:'card auth'},el('h3',{textContent:'Cargando…'})));return}
+if(!sessionUser){$('#nav').replaceChildren();$('#m').replaceChildren(...authView());return}
+$('#nav').replaceChildren(...['inicio',...Object.keys(S)].map(k=>{const b=el('button',{onclick:()=>{view=k;q='';render()}},el('span',{className:'ico',textContent:ICONS[k]||'•'}),el('span',{textContent:S[k]?.[0]||'Inicio'}));b.setAttribute('aria-current',k===view);return b}));
+$('#m').replaceChildren(...(view==='inicio'?home():list(view)))}
+$('#salirBtn').addEventListener('click',async()=>{if(sb)await sb.auth.signOut()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&sessionUser)pushCloud()});
+render();
+(async()=>{
+if(!sb){authChecked=true;render();return}
+const {data:{session}}=await sb.auth.getSession();
+await enterSession(session?.user||null);
+sb.auth.onAuthStateChange(async(_e,s)=>{await enterSession(s?.user||null)});
+})();
 </script><dialog id="dlgColores" aria-label="Elegir colores">
 <h3>🎨 Colores</h3>
 <button type="button" class="tema-op" data-tema="interverso">InterVerso<span class="muestras"><i style="background:#020617"></i><i style="background:#00b4ff"></i><i style="background:#f57c0a"></i></span></button>
