@@ -193,7 +193,9 @@ return el('a',{className:'btn',textContent:label,title:'Enviar por WhatsApp',tar
 const fechaBonita=f=>f?new Date(f+'T12:00').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
 const horaBonita=h=>{if(!h)return '';const [hh,mm]=h.split(':').map(Number);if(!Number.isFinite(hh))return h;return ((hh+11)%12+1)+':'+String(mm||0).padStart(2,'0')+' '+(hh<12?'am':'pm')};
 const perfil=()=>{ensurePrefs();return db.prefs.perfil};
-const nombreAsesora=()=>{const n=(perfil().nombre||sessionUser?.user_metadata?.nombre||'').trim();return n?n.split(/\s+/)[0]:'asesora'};
+const nombreRegistro=()=>{const m=sessionUser?.user_metadata||{},i=sessionUser?.identities?.find(x=>x.identity_data)?.identity_data||{};return String(m.nombre||m.nombre_completo||m.full_name||m.name||m.display_name||i.nombre||i.nombre_completo||i.full_name||i.name||i.display_name||'').trim()};
+const nombrePerfil=()=>String(perfil().nombre||'').trim()||nombreRegistro();
+const nombreAsesora=()=>{const n=nombrePerfil();return n?n.split(/\s+/)[0]:'asesora'};
 const iniciales=n=>(n||'A').trim().split(/\s+/).slice(0,2).map(x=>x[0]?.toUpperCase()||'').join('')||'A';
 // Próximo cumpleaños desde una fecha de nacimiento AAAA-MM-DD (29 feb -> 28 feb en años no bisiestos).
 function cumpleInfo(nac,desde=day()){if(!/^\d{4}-\d{2}-\d{2}$/.test(nac||''))return null;const [y,m,d]=nac.split('-').map(Number);const hoy=new Date(desde+'T12:00');
@@ -202,7 +204,7 @@ let prox=enAnio(hoy.getFullYear());if(prox<hoy)prox=enAnio(hoy.getFullYear()+1);
 const dias=Math.round((prox-hoy)/864e5);return{fecha:prox.toLocaleDateString('sv'),dias,edad:prox.getFullYear()-y,hoy:dias===0}}
 const cumpleTxt=nac=>{const i=cumpleInfo(nac);if(!i)return '';const f=new Date(i.fecha+'T12:00').toLocaleDateString('es-MX',{day:'numeric',month:'long'});
 return '🎂 Cumpleaños: '+f+(i.hoy?' · ¡es hoy! Cumple '+i.edad+' años 🎉':' · en '+i.dias+(i.dias===1?' día':' días')+' cumple '+i.edad+' años')};
-function felicitacion(c){const p=perfil(),firma=[(p.nombre||'').trim(),(p.inmobiliaria||'').trim()].filter(Boolean).join(' · ');
+function felicitacion(c){const p=perfil(),firma=[nombrePerfil(),(p.inmobiliaria||'').trim()].filter(Boolean).join(' · ');
 return '¡Feliz cumpleaños, '+(c.nombre||'').trim()+'! 🎂🎉 Que tengas un día hermoso, lleno de salud, alegría y buenas noticias. Te mando un abrazo.'+(firma?'\n\n'+firma:'')}
 function message(k,r,c){const n=(c?.nombre||'').trim(),prop=byId('propiedades',r.prop),p=prop?.nombre||'';
 const cuando=[r.fecha?'el '+fechaBonita(r.fecha):'',r.hora?'a las '+horaBonita(r.hora):''].filter(Boolean).join(' ');
@@ -294,7 +296,7 @@ return el('div',{className:'card'},el('b',{textContent:title}),foto,...lines,el(
 k==='gastos'||k==='pagos'?'':wa(c,message(k,r,c)),k==='contactos'&&r.nacimiento?wa(r,felicitacion(r),'🎂 Felicitar'):'',k==='rentas'&&r.estado==='Vigente'?(paid(r)?btn('Ver en Cobranza',()=>{view='pagos';q='';render()}):btn('Registrar pago del mes',()=>pay(r))):'',k==='rentas'&&r.estado==='Vigente'?btn('Renovar',()=>renew(r)):'',btn('Editar',()=>form(k,r)),btn('Borrar',()=>del(k,r))))}
 const group=(title,k,a)=>[el('h3',{textContent:title+' ('+a.length+')'}),...a.map(r=>card(k,r))];
 const byDate=f=>(a,b)=>(a[f]||'9').localeCompare(b[f]||'9');
-function bienvenidaCard(){const p=perfil(),nombre=(p.nombre||sessionUser?.user_metadata?.nombre||'').trim();
+function bienvenidaCard(){const p=perfil(),nombre=nombrePerfil();
 const sub=[p.inmobiliaria,p.ciudad].filter(Boolean).join(' · ');
 const miCumple=p.cumpleanos&&cumpleInfo(p.cumpleanos)?.hoy;
 return el('div',{className:'card bienvenida'},
@@ -312,7 +314,7 @@ function descargarJSON(){descargarArchivo('brokia-mi-informacion-'+day()+'.json'
 function datosCard(){return el('div',{className:'card'},el('b',{textContent:'🔓 Tu información es tuya'}),el('p',{className:'mini',textContent:'No nos quedamos con tu información. Descárgala cuando quieras: contactos, propiedades, visitas, ofertas, rentas, cobranza, pendientes y gastos.'}),el('div',{className:'acts'},btn('Descargar mi información (JSON)',descargarJSON,'pri'),btn('Todo en CSV',descargarTodoCSV),btn('Contactos CSV',()=>descargarCSV('contactos')),btn('Propiedades CSV',()=>descargarCSV('propiedades'))),el('p',{className:'mini',textContent:'¿Quieres borrar tu cuenta y tus datos? Pídelo desde Soporte y lo eliminamos.'}),el('div',{className:'acts'},el('a',{className:'btn',href:SOPORTE,target:'_blank',rel:'noopener',textContent:'Soporte'})))}
 function perfilView(){const p={...perfil()};let foto=p.foto||'';
 const campo=(label,attrs)=>{const i=el('input',attrs);return[el('label',{},label,i),i]};
-const [lNombre,iNombre]=campo('Tu nombre completo',{value:p.nombre||sessionUser?.user_metadata?.nombre||'',autocomplete:'name',placeholder:'Ej. Erika Xingu'});
+const [lNombre,iNombre]=campo('Tu nombre completo',{value:p.nombre||nombreRegistro(),autocomplete:'name',required:true,placeholder:'Ej. Erika Xingu'});
 const [lInmo,iInmo]=campo('Inmobiliaria o marca',{value:p.inmobiliaria||'',placeholder:'Ej. Mi inmobiliaria'});
 const [lCiudad,iCiudad]=campo('Ciudad',{value:p.ciudad||'',placeholder:'Ej. Mérida, Yucatán'});
 const [lWa,iWa]=campo('Tu WhatsApp (10 dígitos)',{value:p.whatsapp||'',type:'tel',inputMode:'tel',autocomplete:'tel'});
@@ -323,7 +325,7 @@ function pinta(){prev.src=foto||'';prev.hidden=!foto;delBtn.hidden=!foto;estado.
 file.onchange=async()=>{const f=file.files[0];file.value='';if(!f)return;if(!f.type.startsWith('image/'))return alert('Elige una imagen válida.');estado.textContent='Comprimiendo foto…';try{foto=await comprimirImagen(f,600);pinta()}catch(e){alert(e.message||'No se pudo procesar la imagen.');pinta()}};
 pinta();
 const fm=el('form',{onsubmit:e=>{e.preventDefault();
-const wa10=iWa.value.replace(/\D/g,'');if(iWa.value.trim()&&wa10.length!==10)return alert('Tu WhatsApp debe tener 10 dígitos.');
+if(!iNombre.value.trim()){alert('Escribe tu nombre completo. Es obligatorio para saludarte por tu nombre.');iNombre.focus();return}const wa10=iWa.value.replace(/\D/g,'');if(iWa.value.trim()&&wa10.length!==10)return alert('Tu WhatsApp debe tener 10 dígitos.');
 if(iCorreo.value.trim()&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(iCorreo.value.trim()))return alert('Escribe un correo válido.');
 if(iCumple.value&&iCumple.value>day())return alert('Tu fecha de nacimiento no puede ser futura.');
 ensurePrefs();db.prefs.perfil={nombre:iNombre.value.trim(),inmobiliaria:iInmo.value.trim(),ciudad:iCiudad.value.trim(),whatsapp:wa10,correo:iCorreo.value.trim(),cumpleanos:iCumple.value,foto};
