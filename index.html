@@ -84,6 +84,7 @@ footer a{color:var(--link);font-weight:800}
 #dlgAsis .asisHead h3{margin:0 0 4px}
 #dlgAsis .asisHead p{margin:0}
 #dlgAsis{width:min(560px,96vw);max-height:90dvh;overflow:auto}
+#dlgAsis .asisCerrar{position:sticky;top:0;z-index:6;float:right;width:54px;height:54px;min-height:54px;margin:-6px -6px 6px 12px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:27px;line-height:1;font-weight:800;background:linear-gradient(135deg,var(--or2),var(--or));color:var(--onpri);border:2px solid var(--card);box-shadow:0 10px 24px var(--shadow);cursor:pointer}
 #dlgAsis h3{margin:4px 0}
 #dlgAsis .asisRes{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 #dlgAsis .asisItem{text-align:left;justify-content:flex-start;white-space:normal;height:auto}
@@ -722,7 +723,8 @@ selC.onchange=()=>{contactoSel=selC.value;if(textoSel){const c=cli(contactoSel);
 area.oninput=pintarActs;
 const chips=el('div',{className:'chips'},...RESPUESTAS.map(([t,f])=>btn(t,()=>{textoSel=f;const c=cli(contactoSel);area.value=f((c?.nombre||'').trim().split(/\s+/)[0]||'');pintarActs()})));
 pintarActs();
-dlg.replaceChildren(
+const cerrarAsis=el('button',{type:'button',className:'asisCerrar',textContent:'✕',title:'Cerrar',onclick:()=>dlg.close()});cerrarAsis.setAttribute('aria-label','Cerrar asistente');
+dlg.replaceChildren(cerrarAsis,
 el('div',{className:'asisHead',innerHTML:ROBOTITO},el('div',{},el('h3',{textContent:'Asistente BrokIA'}),el('p',{className:'mini',textContent:'Búsqueda rápida y respuestas listas para WhatsApp. Sin IA externa: tú eliges, editas y envías.'}))),
 el('label',{},'🔎 Búsqueda rápida',buscar),resultados,
 el('h3',{textContent:'Respuestas rápidas'}),
@@ -734,6 +736,9 @@ el('div',{className:'acts'},el('a',{className:'btn pri',href:SOPORTE,target:'_bl
 dlg.showModal();buscar.focus()}
 $('#asisBtn').innerHTML=ROBOTITO+'<span>Asistente</span>';
 $('#asisBtn').addEventListener('click',abrirAsistente);
+// Cerrar el asistente tocando fuera (backdrop) o con Esc.
+$('#dlgAsis').addEventListener('click',e=>{const dlg=e.currentTarget;if(e.target!==dlg)return;const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()});
+$('#dlgAsis').addEventListener('keydown',e=>{if(e.key==='Escape'&&e.currentTarget.open)e.currentTarget.close()});
 function render(){
 $('#salirBtn').hidden=!sessionUser;$('#asisBtn').hidden=!(sessionUser&&activada&&!accesoVencido());
 if(!authChecked){$('#nav').replaceChildren();$('#m').replaceChildren(el('div',{className:'card auth'},el('h3',{textContent:'Cargando…'})));return}
