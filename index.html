@@ -73,6 +73,15 @@ footer a{color:var(--link);font-weight:800}
 .catGasto{display:inline-flex;align-items:center;background:var(--soft);border:1px solid var(--softline);color:var(--softink);border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:800;margin:7px 0 3px}
 .gastoTot{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
 .gastoTot:last-child{border-bottom:0}.gastoTot b{white-space:nowrap}.gastoTot .pct{color:var(--mut);font-size:12.5px;font-weight:700}
+.repTabs{display:flex;gap:8px;margin:10px 0}.repTabs button{flex:1}.repTabs button[aria-pressed=true]{background:linear-gradient(135deg,var(--ac2),var(--ac));border-color:var(--ac);color:var(--onac);font-weight:800}
+.repResumen{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}.repResumen .miniCard{background:var(--soft);border:1px solid var(--softline);border-radius:14px;padding:10px 12px;font-size:12.5px;color:var(--softink);font-weight:700}.repResumen .miniCard b{display:block;font-family:Fraunces,Georgia,serif;font-size:21px;color:var(--ink);margin-top:2px}
+.barra{margin:11px 0}.barra .barraTop{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:700}.barra .barraTop b{white-space:nowrap}.barra .barraTop .pct{color:var(--mut);font-size:12.5px}
+.barra .pista{height:16px;border-radius:999px;background:var(--soft);border:1px solid var(--line);overflow:hidden;margin-top:4px}
+.barra .relleno{height:100%;border-radius:999px;background:linear-gradient(90deg,#839958,#a9bf7a);min-width:8px;transition:width .5s ease}
+.barra.mas .relleno{background:linear-gradient(90deg,#F98093,#f9a8b8)}
+.barra.menos .relleno{background:linear-gradient(90deg,#0A3323,#839958)}
+:root[data-tema=bosque] .barra.menos .relleno{background:linear-gradient(90deg,#F7F4D5,#a9bf7a)}
+.repNota{font-size:13px;color:var(--mut);margin-top:10px}
 .switch{display:flex;align-items:center;gap:10px;font-weight:700}.switch input{width:auto;transform:scale(1.35);margin:0}.notifCard{border:2px solid var(--softline)}
 .feat{padding:0!important;overflow:hidden;border-radius:26px!important}
 .feat .arte{display:block;width:100%;height:auto}
@@ -146,7 +155,7 @@ const REF={cli:'contactos',prop:'propiedades',renta:'rentas'},MONEY=['precio','p
 const byId=(k,id)=>db[k].find(x=>x.id===id);
 const rname=r=>(byId('propiedades',r?.prop)?.nombre||'')+' / '+(byId('contactos',r?.cliente)?.nombre||'');
 const opts=t=>db[REF[t]].map(x=>[x.id,t==='renta'?rname(x):x.nombre]);
-let db={},view='inicio',q='',gastoCat='',gastoMes='',locked=false,localUpdatedAt=null,miResena=null,resenaEditando=false,estrellasSel=0,installPrompt=null;
+let db={},view='inicio',q='',gastoCat='',gastoMes='',gastoAnio='',gastoModo='mes',locked=false,localUpdatedAt=null,miResena=null,resenaEditando=false,estrellasSel=0,installPrompt=null;
 const valid=o=>o&&Object.keys(S).every(k=>Array.isArray(o[k]));
 const empty=()=>({...Object.fromEntries(Object.keys(S).map(k=>[k,[]])),prefs:{tema:null,plantillas:null,perfil:null,notificaciones:null}});
 function ensurePrefs(){if(!db.prefs||typeof db.prefs!=='object')db.prefs={tema:null,plantillas:null,perfil:null,notificaciones:null};if(!db.prefs.perfil||typeof db.prefs.perfil!=='object')db.prefs.perfil={};if(!db.prefs.notificaciones||typeof db.prefs.notificaciones!=='object')db.prefs.notificaciones={activas:false,unDiaAntes:true,unaHoraAntes:true}}
@@ -377,15 +386,35 @@ el('h3',{textContent:'Mi suscripción'}),suscripcionCard(),el('h3',{textContent:
 el('label',{},'Restaurar desde un respaldo',el('input',{type:'file',accept:'.json',onchange:restore}))]}
 function backup(){const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'})),download:'respaldo-brokia-'+day()+'.json'});a.click()}
 async function restore(e){try{const o=JSON.parse(await e.target.files[0].text());if(!valid(o))throw 0;if(confirm('Esto reemplaza todos los datos actuales. ¿Continuar?')){db=o;ensurePrefs();locked=false;if(db.prefs.tema)aplicarTema(db.prefs.tema);save();render()}}catch{alert('Ese archivo no es un respaldo válido.')}}
-function gastosTotalesCard(){if(!gastoMes)gastoMes=day().slice(0,7);
+function gastosTotalesCard(){if(!gastoMes)gastoMes=day().slice(0,7);if(!gastoAnio)gastoAnio=day().slice(0,4);
 const cuerpo=el('div');
-const pinta=()=>{const delMes=db.gastos.filter(r=>(r.fecha||'').startsWith(gastoMes));
-const porCat=GASTO_CATS.map(c=>[c,sum(delMes.filter(r=>catGasto(r)===c),'monto'),delMes.filter(r=>catGasto(r)===c).length]).filter(([,t])=>t>0).sort((a,b)=>b[1]-a[1]);
-const total=sum(delMes,'monto');
-cuerpo.replaceChildren(...(porCat.length?[...porCat.map(([c,t,n])=>el('div',{className:'gastoTot'},el('span',{},c+' ',el('span',{className:'pct',textContent:'· '+n+(n===1?' gasto':' gastos')+(total?' · '+Math.round(t/total*100)+'%':'')})),el('b',{textContent:money(t)}))),el('div',{className:'gastoTot'},el('span',{},el('b',{textContent:'Total del mes'})),el('b',{textContent:money(total)}))]:[el('p',{className:'mini',textContent:'En este mes aún no registras gastos.'})]))};
-const mes=el('input',{type:'month',value:gastoMes,'aria-label':'Mes de los totales',onchange:()=>{gastoMes=mes.value||day().slice(0,7);mes.value=gastoMes;pinta()}});
+const anios=[...new Set([day().slice(0,4),...db.gastos.map(r=>(r.fecha||'').slice(0,4)).filter(a=>/^\d{4}$/.test(a))])].sort().reverse();
+const mes=el('input',{type:'month',value:gastoMes,'aria-label':'Mes del reporte',onchange:()=>{gastoMes=mes.value||day().slice(0,7);mes.value=gastoMes;pinta()}});
+const anio=el('select',{'aria-label':'Año del reporte',onchange:()=>{gastoAnio=anio.value;pinta()}},...anios.map(a=>el('option',{value:a,textContent:a,selected:a===gastoAnio})));
+const selector=el('div');
+const tabs=el('div',{className:'repTabs'},btn('📅 Mensual',()=>{gastoModo='mes';pinta()}),btn('🗓️ Anual',()=>{gastoModo='anio';pinta()}));
+const pinta=()=>{[...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',String((i===0)===(gastoModo==='mes'))));
+selector.replaceChildren(gastoModo==='mes'?el('label',{},'Mes',mes):el('label',{},'Año',anio));
+const prefijo=gastoModo==='mes'?gastoMes:gastoAnio;
+const rows=db.gastos.filter(r=>(r.fecha||'').startsWith(prefijo));
+const porCat=GASTO_CATS.map(c=>[c,sum(rows.filter(r=>catGasto(r)===c),'monto'),rows.filter(r=>catGasto(r)===c).length]).filter(([,t])=>t>0).sort((a,b)=>b[1]-a[1]);
+const total=sum(rows,'monto'),max=porCat.length?porCat[0][1]:0;
+const mesesConGasto=new Set(rows.map(r=>(r.fecha||'').slice(0,7))).size;
+const promedio=gastoModo==='anio'?(mesesConGasto?total/mesesConGasto:0):total;
+if(!porCat.length){cuerpo.replaceChildren(el('p',{className:'mini',textContent:gastoModo==='mes'?'En este mes aún no registras gastos.':'En este año aún no registras gastos.'}));return}
+const mas=porCat[0],menos=porCat[porCat.length-1];
+const resumen=el('div',{className:'repResumen'},
+el('div',{className:'miniCard'},gastoModo==='mes'?'Total del mes':'Total del año',el('b',{textContent:money(total)})),
+gastoModo==='anio'?el('div',{className:'miniCard'},'Promedio mensual',el('b',{textContent:money(promedio)}),mesesConGasto+(mesesConGasto===1?' mes con gastos':' meses con gastos')):'',
+el('div',{className:'miniCard'},'🔺 En qué más gastas',el('b',{textContent:mas[0]}),money(mas[1])+' · '+Math.round(mas[1]/total*100)+'%'),
+porCat.length>1?el('div',{className:'miniCard'},'🔻 En qué menos gastas',el('b',{textContent:menos[0]}),money(menos[1])+' · '+Math.round(menos[1]/total*100)+'%'):'');
+const barras=porCat.map(([c,t,n],i)=>{const relleno=el('div',{className:'relleno'});relleno.style.width=Math.max(4,Math.round(t/max*100))+'%';
+return el('div',{className:'barra'+(i===0?' mas':i===porCat.length-1&&porCat.length>1?' menos':'')},
+el('div',{className:'barraTop'},el('span',{},c+' ',el('span',{className:'pct',textContent:'· '+n+(n===1?' gasto':' gastos')+' · '+Math.round(t/total*100)+'%'})),el('b',{textContent:money(t)})),
+el('div',{className:'pista'},relleno))});
+cuerpo.replaceChildren(resumen,...barras,el('p',{className:'repNota',textContent:gastoModo==='mes'?'La barra rosa es tu gasto más fuerte del mes; la verde oscura, el más bajo.':'La barra rosa es tu gasto más fuerte del año; la verde oscura, el más bajo. El promedio mensual se calcula sobre los meses con gastos registrados.'}))};
 pinta();
-return el('div',{className:'card'},el('b',{textContent:'Totales por categoría'}),el('label',{},'Mes',mes),cuerpo)}
+return el('div',{className:'card'},el('b',{textContent:'📊 Reporte de gastos por categoría'}),tabs,selector,cuerpo)}
 function list(k){const box=el('div');
 const vacios={contactos:'Agrega tu primera clienta, propietaria o prospecto.',propiedades:'Agrega tu primera propiedad para empezar a darle seguimiento.',visitas:'Agenda tu primera visita.',ofertas:'Registra tu primera oferta.',rentas:'Registra tu primera renta vigente.',pagos:'Aquí verás tu cobranza registrada.',tareas:'Sin pendientes. Agrega tu siguiente paso.',gastos:'Registra tu primer gasto de operación.'};
 const draw=()=>{const rows=db[k].filter(r=>(k!=='gastos'||!gastoCat||catGasto(r)===gastoCat)&&(Object.entries(r).filter(([f])=>f!=='imagen').map(([,v])=>v).join(' ')+' '+(k==='gastos'?catGasto(r):'')+' '+rname(r.renta?byId('rentas',r.renta):r)).toLowerCase().includes(q));box.replaceChildren(...(rows.length?rows.map(r=>card(k,r)):[el('div',{className:'card vacio',textContent:q||gastoCat?'Sin resultados con ese filtro.':vacios[k]})]))};
