@@ -70,6 +70,9 @@ footer a{color:var(--link);font-weight:800}
 .landing{max-width:920px;margin:auto;padding:8px 16px 30px}.hero{text-align:center;padding:34px 18px 26px}.hero h1{font-family:Fraunces,Georgia,serif;font-size:clamp(34px,7vw,58px);line-height:1.05;margin:10px 0}.hero p{max-width:680px;margin:12px auto;color:var(--mut);font-size:17px}.eyebrow{letter-spacing:.18em;text-transform:uppercase;font-size:12px;font-weight:800;color:var(--link)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.grid .card{margin:0}.precio{font-family:Fraunces,Georgia,serif;font-size:42px}.tachado{text-decoration:line-through;color:var(--mut)}details.card summary{cursor:pointer;font-weight:800}.stars{display:flex;gap:4px}.stars button{border:0;background:transparent;font-size:30px;padding:2px;min-height:44px;color:var(--mut)}.stars button.on{color:#F98093}.legal{max-height:82dvh;overflow:auto;text-align:left}.legal h3{margin-top:18px}.check{display:flex;gap:10px;align-items:flex-start}.check input{width:auto;margin-top:5px}.vacio{text-align:center;color:var(--mut);padding:26px 16px}.mini{font-size:13px;color:var(--mut)}.trial{border:2px solid var(--or);background:var(--soft);color:var(--softink)}.trial.urgente{border-color:var(--or);box-shadow:0 8px 24px var(--shadow)}.trial b{font-size:18px}
 .bienvenida{display:flex;gap:14px;align-items:center}.avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;border:3px solid var(--ac)}.avatarIni{width:64px;height:64px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--ac2),var(--ac));color:var(--onac);font-family:Fraunces,Georgia,serif;font-size:26px;font-weight:700}.bienvenida h3{margin:0}.avatarPrev{width:110px;height:110px;border-radius:50%;object-fit:cover;display:block;margin:10px 0;border:3px solid var(--ac)}
 .imgBox{margin:14px 0;padding:12px;border:1px dashed var(--softline);border-radius:14px;background:var(--soft)}.imgPrev{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin:10px 0}.propThumb{display:block;width:100%;height:190px;object-fit:cover;border-radius:14px;margin:10px 0;cursor:pointer}.imgGrande{display:block;width:100%;max-height:70dvh;object-fit:contain;border-radius:14px}
+.catGasto{display:inline-flex;align-items:center;background:var(--soft);border:1px solid var(--softline);color:var(--softink);border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:800;margin:7px 0 3px}
+.gastoTot{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.gastoTot:last-child{border-bottom:0}.gastoTot b{white-space:nowrap}.gastoTot .pct{color:var(--mut);font-size:12.5px;font-weight:700}
 .switch{display:flex;align-items:center;gap:10px;font-weight:700}.switch input{width:auto;transform:scale(1.35);margin:0}.notifCard{border:2px solid var(--softline)}
 .feat{padding:0!important;overflow:hidden;border-radius:26px!important}
 .feat .arte{display:block;width:100%;height:auto}
@@ -128,6 +131,8 @@ const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSI
 const sb=window.supabase?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 let sessionUser=null,authMode='login',authChecked=false,syncTimer=null,syncing=false,syncQueued=false,pulledFor=null,activada=null,venceEn=null,planActiva=null,syncedAt=null,retryMs=5000;
 const C=['cliente','Contacto','cli'],P=['prop','Propiedad','prop'];
+const GASTO_CATS=['Gasolina','Comida con cliente','Personal','Papelería','Transporte','Publicidad / redes','Portales inmobiliarios','Fotografía / video','Letreros / lonas','Casetas / estacionamiento','Mantenimiento del auto','Teléfono / internet','Oficina / renta','Cursos / certificación','Notaría / trámites','Avalúos','Limpieza / mantenimiento de propiedad','Comisiones compartidas','Software / apps','Otro'];
+const catGasto=r=>GASTO_CATS.includes(r?.categoria)?r.categoria:'Otro';
 const S={
 contactos:['Contactos',[['nombre','Nombre o alias'],['tel','WhatsApp (10 dígitos)','tel'],['nacimiento','Fecha de nacimiento','date'],['tipo','Tipo',['Comprador','Propietario','Inquilino','Inversionista']],['etapa','Etapa',['Prospecto','En proceso','Cliente','Inactivo']],['interes','Interés (1 frío, 3 caliente)',['1','2','3']],['presupuesto','Presupuesto ($)','number'],['notas','Qué busca y notas','area']]],
 propiedades:['Propiedades',[['nombre','Nombre corto (ej. Casa Norte 3 rec)'],['cliente','Contacto (opcional)','cli'],['operacion','Operación',['Venta','Renta']],['zona','Zona o colonia'],['precio','Precio ($)','number'],['comisionPct','Comisión (%)','number'],['comisionIngreso','Comisión para ingresar ($ fijo, si no es %)','number'],['deposito','Depósito ($ o meses, ej. $21,000 o 1 mes)'],['aval','Aval',['No aplica','Sí']],['poliza','Póliza de garantía',['No aplica','Sí','No']],['m2','m²','number'],['rec','Recámaras','number'],['estado','Estado',['Disponible','Apartada','Vendida','Rentada','Pausada']],['notas','Notas y documentos pendientes','area']]],
@@ -136,12 +141,12 @@ ofertas:['Ofertas',[P,C,['monto','Monto ofrecido ($)','number'],['comision','Mi 
 rentas:['Rentas',[P,['cliente','Inquilino','cli'],['monto','Renta mensual ($)','number'],['dia','Día de pago (1 a 31)','number'],['inicio','Inicio','date'],['vence','Fin del contrato','date'],['estado','Estado',['Vigente','Renovada','Terminada']]]],
 pagos:['Cobranza',[['renta','Renta','renta'],['mes','Mes pagado','month'],['monto','Monto ($)','number'],['fecha','Fecha de pago','date']]],
 tareas:['Pendientes',[C,['desc','Pendiente'],['fecha','Fecha','date'],['hora','Hora','time'],['notas','Notas / ubicación','area'],['estado','Estado',['Por hacer','Hecho']]]],
-gastos:['Gastos',[['desc','Concepto'],['monto','Monto ($)','number'],['fecha','Fecha','date']]]};
+gastos:['Gastos',[['categoria','Categoría',GASTO_CATS],['desc','Concepto'],['monto','Monto ($)','number'],['fecha','Fecha','date']]]};
 const REF={cli:'contactos',prop:'propiedades',renta:'rentas'},MONEY=['precio','presupuesto','monto','comision'];
 const byId=(k,id)=>db[k].find(x=>x.id===id);
 const rname=r=>(byId('propiedades',r?.prop)?.nombre||'')+' / '+(byId('contactos',r?.cliente)?.nombre||'');
 const opts=t=>db[REF[t]].map(x=>[x.id,t==='renta'?rname(x):x.nombre]);
-let db={},view='inicio',q='',locked=false,localUpdatedAt=null,miResena=null,resenaEditando=false,estrellasSel=0,installPrompt=null;
+let db={},view='inicio',q='',gastoCat='',gastoMes='',locked=false,localUpdatedAt=null,miResena=null,resenaEditando=false,estrellasSel=0,installPrompt=null;
 const valid=o=>o&&Object.keys(S).every(k=>Array.isArray(o[k]));
 const empty=()=>({...Object.fromEntries(Object.keys(S).map(k=>[k,[]])),prefs:{tema:null,plantillas:null,perfil:null,notificaciones:null}});
 function ensurePrefs(){if(!db.prefs||typeof db.prefs!=='object')db.prefs={tema:null,plantillas:null,perfil:null,notificaciones:null};if(!db.prefs.perfil||typeof db.prefs.perfil!=='object')db.prefs.perfil={};if(!db.prefs.notificaciones||typeof db.prefs.notificaciones!=='object')db.prefs.notificaciones={activas:false,unDiaAntes:true,unaHoraAntes:true}}
@@ -260,11 +265,11 @@ function verFoto(src,nombre){$('#d').replaceChildren(el('h3',{textContent:nombre
 function form(k,r){
 const inputs={};
 const fields=S[k][1].map(([f,label,type])=>{let i;
-if(Array.isArray(type)||REF[type]){const o=REF[type]?opts(type):type.map(x=>[x,x]);if(k==='propiedades'&&f==='cliente')o.unshift(['','Sin contacto']);i=el('select',{},...o.map(([v,t])=>new Option(t,v)))}
+if(Array.isArray(type)||REF[type]){const o=REF[type]?opts(type):type.map(x=>[x,x]);if(k==='propiedades'&&f==='cliente')o.unshift(['','Sin contacto']);if(k==='gastos'&&f==='categoria')o.unshift(['','Elige una categoría']);i=el('select',{},...o.map(([v,t])=>new Option(t,v)))}
 else i=el(type==='area'?'textarea':'input');
 if(i.tagName==='INPUT'){i.type=type||'text';if(type==='number'){i.min=f==='dia'?1:0;if(f==='dia')i.max=31;i.step=f==='dia'||f==='rec'?1:'any'}if(f==='tel'){i.inputMode='tel';i.autocomplete='tel'}}
-if(r[f]!=null)i.value=r[f];
-i.required=(['nombre','cliente','prop','renta','mes','desc','monto'].includes(f)&&!(k==='propiedades'&&f==='cliente'))||(f==='vence'&&k==='rentas');inputs[f]=i;return el('label',{},label,i)});
+if(r[f]!=null)i.value=r[f];if(k==='gastos'&&f==='categoria')i.value=GASTO_CATS.includes(r[f])?r[f]:(r.id?'Otro':'');
+i.required=(['nombre','cliente','prop','renta','mes','desc','monto','categoria'].includes(f)&&!(k==='propiedades'&&f==='cliente'))||(f==='vence'&&k==='rentas');inputs[f]=i;return el('label',{},label,i)});
 let imagen=k==='propiedades'?(r.imagen||''):'',imgUI='';
 if(k==='propiedades'){const rentaFields=['comisionIngreso','deposito','aval','poliza'].map(f=>inputs[f].closest('label'));
 inputs.comisionPct.placeholder='Ej. 5';inputs.comisionPct.inputMode='decimal';inputs.comisionIngreso.placeholder='Ej. 10500';inputs.comisionIngreso.inputMode='decimal';
@@ -306,8 +311,9 @@ if(existente){existente.monto=r.monto;existente.fecha=day()}else db.pagos.push({
 save();view='pagos';q='';render();clearTimeout(syncTimer);pushCloud()}
 function card(k,r){const c=k==='contactos'?r:cli(r.cliente);
 const title=k==='contactos'||k==='propiedades'?r.nombre:k==='pagos'?rname(byId('rentas',r.renta)):r.prop?rname(r):r.desc;
-const lines=S[k][1].filter(([f])=>!['cliente','nombre','prop','renta','imagen','comisionPct','comisionIngreso','nacimiento'].includes(f)&&r[f]&&!(k==='propiedades'&&r.operacion!=='Renta'&&['deposito','aval','poliza'].includes(f))).map(([f,l])=>el('div',{textContent:l.replace(' ($)','')+': '+(MONEY.includes(f)?money(r[f]):r[f])}));
+const lines=S[k][1].filter(([f])=>!['cliente','nombre','prop','renta','imagen','comisionPct','comisionIngreso','nacimiento'].includes(f)&&!(k==='gastos'&&['categoria','desc'].includes(f))&&r[f]&&!(k==='propiedades'&&r.operacion!=='Renta'&&['deposito','aval','poliza'].includes(f))).map(([f,l])=>el('div',{textContent:l.replace(' ($)','')+': '+(MONEY.includes(f)?money(r[f]):r[f])}));
 if(k==='propiedades'){const com=comisionTxt(r);if(com){const i=lines.findIndex(d=>d.textContent.startsWith('Precio:'));lines.splice(i<0?lines.length:i+1,0,el('div',{textContent:com}))}}
+if(k==='gastos')lines.unshift(el('div',{},el('span',{className:'catGasto',textContent:catGasto(r)})));
 if(k==='contactos'&&r.nacimiento)lines.push(el('div',{textContent:cumpleTxt(r.nacimiento)}));
 if(k==='propiedades'&&c)lines.unshift(el('div',{textContent:'Contacto: '+c.nombre}));
 if(k==='tareas'&&c)lines.unshift(el('div',{textContent:'Contacto: '+c.nombre}));
@@ -371,11 +377,21 @@ el('h3',{textContent:'Mi suscripción'}),suscripcionCard(),el('h3',{textContent:
 el('label',{},'Restaurar desde un respaldo',el('input',{type:'file',accept:'.json',onchange:restore}))]}
 function backup(){const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'})),download:'respaldo-brokia-'+day()+'.json'});a.click()}
 async function restore(e){try{const o=JSON.parse(await e.target.files[0].text());if(!valid(o))throw 0;if(confirm('Esto reemplaza todos los datos actuales. ¿Continuar?')){db=o;ensurePrefs();locked=false;if(db.prefs.tema)aplicarTema(db.prefs.tema);save();render()}}catch{alert('Ese archivo no es un respaldo válido.')}}
+function gastosTotalesCard(){if(!gastoMes)gastoMes=day().slice(0,7);
+const cuerpo=el('div');
+const pinta=()=>{const delMes=db.gastos.filter(r=>(r.fecha||'').startsWith(gastoMes));
+const porCat=GASTO_CATS.map(c=>[c,sum(delMes.filter(r=>catGasto(r)===c),'monto'),delMes.filter(r=>catGasto(r)===c).length]).filter(([,t])=>t>0).sort((a,b)=>b[1]-a[1]);
+const total=sum(delMes,'monto');
+cuerpo.replaceChildren(...(porCat.length?[...porCat.map(([c,t,n])=>el('div',{className:'gastoTot'},el('span',{},c+' ',el('span',{className:'pct',textContent:'· '+n+(n===1?' gasto':' gastos')+(total?' · '+Math.round(t/total*100)+'%':'')})),el('b',{textContent:money(t)}))),el('div',{className:'gastoTot'},el('span',{},el('b',{textContent:'Total del mes'})),el('b',{textContent:money(total)}))]:[el('p',{className:'mini',textContent:'En este mes aún no registras gastos.'})]))};
+const mes=el('input',{type:'month',value:gastoMes,'aria-label':'Mes de los totales',onchange:()=>{gastoMes=mes.value||day().slice(0,7);mes.value=gastoMes;pinta()}});
+pinta();
+return el('div',{className:'card'},el('b',{textContent:'Totales por categoría'}),el('label',{},'Mes',mes),cuerpo)}
 function list(k){const box=el('div');
 const vacios={contactos:'Agrega tu primera clienta, propietaria o prospecto.',propiedades:'Agrega tu primera propiedad para empezar a darle seguimiento.',visitas:'Agenda tu primera visita.',ofertas:'Registra tu primera oferta.',rentas:'Registra tu primera renta vigente.',pagos:'Aquí verás tu cobranza registrada.',tareas:'Sin pendientes. Agrega tu siguiente paso.',gastos:'Registra tu primer gasto de operación.'};
-const draw=()=>{const rows=db[k].filter(r=>(Object.entries(r).filter(([f])=>f!=='imagen').map(([,v])=>v).join(' ')+' '+rname(r.renta?byId('rentas',r.renta):r)).toLowerCase().includes(q));box.replaceChildren(...(rows.length?rows.map(r=>card(k,r)):[el('div',{className:'card vacio',textContent:q?'Sin resultados para tu búsqueda.':vacios[k]})]))};
+const draw=()=>{const rows=db[k].filter(r=>(k!=='gastos'||!gastoCat||catGasto(r)===gastoCat)&&(Object.entries(r).filter(([f])=>f!=='imagen').map(([,v])=>v).join(' ')+' '+(k==='gastos'?catGasto(r):'')+' '+rname(r.renta?byId('rentas',r.renta):r)).toLowerCase().includes(q));box.replaceChildren(...(rows.length?rows.map(r=>card(k,r)):[el('div',{className:'card vacio',textContent:q||gastoCat?'Sin resultados con ese filtro.':vacios[k]})]))};
 const s=el('input',{type:'search',placeholder:'Buscar',value:q,oninput:()=>{q=s.value.toLowerCase();draw()}});draw();
-return [el('div',{className:'acts'},btn('Agregar',()=>{const miss=S[k][1].find(([,,t])=>REF[t]&&!db[REF[t]].length);miss?alert('Primero agrega un registro en '+S[REF[miss[2]]][0]+'.'):form(k,{})},'pri')),el('label',{},s),box]}
+const filtro=k==='gastos'?el('label',{},'Filtrar por categoría',el('select',{'aria-label':'Filtrar gastos por categoría',onchange:e=>{gastoCat=e.target.value;draw()}},el('option',{value:'',textContent:'Todas las categorías'}),...GASTO_CATS.map(c=>el('option',{value:c,textContent:c,selected:c===gastoCat})))):'';
+return [el('div',{className:'acts'},btn('Agregar',()=>{const miss=S[k][1].find(([,,t])=>REF[t]&&!db[REF[t]].length);miss?alert('Primero agrega un registro en '+S[REF[miss[2]]][0]+'.'):form(k,{})},'pri')),filtro,k==='gastos'?gastosTotalesCard():'',el('label',{},s),box]}
 
 const ymd=d=>d.replace(/-/g,''),nextDay=d=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+1);return ymd(x.toLocaleDateString('sv'))};
 function evSpan(e){if(!e.hora)return [ymd(e.fecha),nextDay(e.fecha)];const a=new Date(e.fecha+'T'+e.hora),f=d=>ymd(d.toLocaleDateString('sv'))+'T'+d.toTimeString().slice(0,8).replace(/:/g,'');return [f(a),f(new Date(+a+36e5))]}
