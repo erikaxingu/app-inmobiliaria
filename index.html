@@ -77,8 +77,10 @@ footer a{color:var(--link);font-weight:800}
 .feat b{font-family:Fraunces,Georgia,serif;font-size:21px}
 .feat p{margin:5px 0 0;color:var(--mut);font-size:14.5px}
 
-#asisBtn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:8px;border-radius:999px;padding:7px 19px 7px 11px;font-weight:800;background:linear-gradient(135deg,var(--or2),var(--or));color:var(--onpri);border:2px solid var(--card);box-shadow:0 12px 30px var(--shadow)}
-.robotito{height:44px;width:auto;flex:none;filter:drop-shadow(0 3px 4px rgba(10,51,35,.18))}
+#asisBtn{position:fixed;left:calc(100vw - 84px);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;width:68px;height:68px;min-height:68px;display:flex;align-items:center;justify-content:center;border-radius:50%;padding:7px;background:linear-gradient(135deg,var(--or2),var(--or));border:2px solid var(--card);box-shadow:0 12px 30px var(--shadow);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#asisBtn:active{cursor:grabbing}
+#asisBtn svg{pointer-events:none}
+.robotito{height:52px;width:auto;flex:none;filter:drop-shadow(0 3px 4px rgba(10,51,35,.18))}
 #dlgAsis .asisHead{display:flex;align-items:center;gap:14px;margin-bottom:6px}
 #dlgAsis .asisHead .robotito{height:88px}
 #dlgAsis .asisHead h3{margin:0 0 4px}
@@ -99,7 +101,7 @@ body{padding-bottom:76px}
 <p class="sync" id="syncEstado" aria-live="polite"></p>
 <nav id="nav"></nav><main id="m"></main>
 <footer>Creado por AppIA - 2026 © Todos los derechos reservados.<br><button type="button" data-legal="privacidad">Aviso de Privacidad</button> <button type="button" data-legal="terminos">Términos</button> <a class="btn" target="_blank" rel="noopener" href="https://wa.me/529995379406?text=Hola%2C%20necesito%20soporte%20con%20BrokIA">Soporte</a></footer>
-<button id="asisBtn" type="button" hidden aria-haspopup="dialog" aria-label="Abrir asistente BrokIA"><span>Asistente</span></button>
+<button id="asisBtn" type="button" hidden aria-haspopup="dialog" aria-label="Abrir asistente BrokIA. Puedes arrastrar el robotito de izquierda a derecha." title="Asistente BrokIA"></button>
 <dialog id="dlgAsis" aria-label="Asistente BrokIA"></dialog>
 <dialog id="dlgLegal" class="legal" aria-label="Información legal"></dialog>
 <dialog id="d"></dialog>
@@ -734,8 +736,21 @@ el('h3',{textContent:'Preguntas frecuentes'}),
 ...FAQ_ASIS.map(([p,r])=>el('details',{className:'card'},el('summary',{textContent:p}),el('p',{className:'mini',textContent:r}))),
 el('div',{className:'acts'},el('a',{className:'btn pri',href:SOPORTE,target:'_blank',rel:'noopener',textContent:'💬 Hablar con Soporte'}),btn('Cerrar',()=>dlg.close())));
 dlg.showModal();buscar.focus()}
-$('#asisBtn').innerHTML=ROBOTITO+'<span>Asistente</span>';
-$('#asisBtn').addEventListener('click',abrirAsistente);
+$('#asisBtn').innerHTML=ROBOTITO;
+// Robotito arrastrable solo en horizontal, abajo: tap abre, arrastrar lo mueve
+// de izquierda a derecha (y viceversa) y guarda su posición en este dispositivo.
+{const btn=$('#asisBtn'),CLAVE='brokia_robot_pos';
+const ancho=()=>btn.offsetWidth||68;
+const limite=()=>Math.max(8,innerWidth-ancho()-8);
+const ponerX=x=>{btn.style.left=Math.min(limite(),Math.max(8,x))+'px'};
+const aplicarGuardada=()=>{let r=1;try{const v=parseFloat(localStorage.getItem(CLAVE));if(Number.isFinite(v))r=Math.min(1,Math.max(0,v))}catch{}ponerX(8+r*(limite()-8))};
+aplicarGuardada();addEventListener('resize',aplicarGuardada);
+let arrastre=null,suprimirClick=false;
+btn.addEventListener('pointerdown',e=>{arrastre={id:e.pointerId,x0:e.clientX,left0:btn.getBoundingClientRect().left,movido:false};try{btn.setPointerCapture(e.pointerId)}catch{}});
+btn.addEventListener('pointermove',e=>{if(!arrastre||e.pointerId!==arrastre.id)return;const dx=e.clientX-arrastre.x0;if(!arrastre.movido&&Math.abs(dx)<7)return;arrastre.movido=true;e.preventDefault();ponerX(arrastre.left0+dx)});
+const soltar=e=>{if(!arrastre||e.pointerId!==arrastre.id)return;const fueArrastre=arrastre.movido;arrastre=null;if(!fueArrastre)return;suprimirClick=true;setTimeout(()=>suprimirClick=false,350);const x=btn.getBoundingClientRect().left,r=limite()>8?(x-8)/(limite()-8):1;try{localStorage.setItem(CLAVE,String(Math.min(1,Math.max(0,r))))}catch{}};
+btn.addEventListener('pointerup',soltar);btn.addEventListener('pointercancel',soltar);
+btn.addEventListener('click',e=>{if(suprimirClick){e.preventDefault();e.stopPropagation();return}abrirAsistente()});}
 // Cerrar el asistente tocando fuera (backdrop) o con Esc.
 $('#dlgAsis').addEventListener('click',e=>{const dlg=e.currentTarget;if(e.target!==dlg)return;const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()});
 $('#dlgAsis').addEventListener('keydown',e=>{if(e.key==='Escape'&&e.currentTarget.open)e.currentTarget.close()});
