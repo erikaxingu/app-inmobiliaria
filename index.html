@@ -135,7 +135,7 @@ body{padding-bottom:76px}
 <dialog id="dlgNotif" aria-labelledby="notifTitulo">
 <img class="instLogo" src="logo-brokia.png" alt="Logo de BrokIA">
 <h3 id="notifTitulo">🔔 Activa tus recordatorios</h3>
-<p id="notifTexto">BrokIA te avisa 1 día antes y 1 hora antes de tus visitas, pendientes, cumpleaños y cobranza.</p>
+<p id="notifTexto">BrokIA te avisa de tus visitas, pendientes, cumpleaños y cobranza, y de tu comisión 1 día antes y el día del cobro.</p>
 <div class="acts"><button type="button" class="pri" id="notifActivar">Activar notificaciones</button><button type="button" id="notifAhoraNo">Ahora no</button></div>
 </dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -245,21 +245,27 @@ if(!t){t={id:nuevoId(),comision:c.id,prop:c.prop||'',cliente:c.cliente||prop?.cl
 else Object.assign(t,{prop:c.prop||t.prop||'',cliente:c.cliente||t.cliente||'',desc,fecha:c.fechaCobroEsperada,hora:t.hora||'09:00',notas,estado:c.estado==='Cobrada'?'Hecho':'Por hacer',actualizadoEn:day()});
 return t}
 function agendarCobro(c,fecha){c.fechaCobroEsperada=fecha;c.actualizadoEn=day();sincronizarTareaCobro(c);save()}
+async function asegurarAvisoCobro(){ensurePrefs();
+if(notifPrefs().activas&&notifPermiso()==='granted'){programarRecordatorios(true);return '🔔 Notificación activada: te aviso 1 día antes y el día del cobro a las 9:00 am.'}
+if(notifPermiso()==='denied')return '📅 Quedó agendado en BrokIA. Las notificaciones están bloqueadas en este dispositivo; actívalas en los ajustes para recibir el aviso.';
+if(notifPermiso()==='unsupported')return '📅 Quedó agendado en BrokIA. '+notifEstadoTxt();
+if(!confirm('¿Quieres que BrokIA te mande notificación 1 día antes y el día que cobras tu comisión?'))return '📅 Quedó agendado en BrokIA. Puedes activar las notificaciones en tu Perfil.';
+return await activarNotificaciones()?'🔔 Notificación activada: te aviso 1 día antes y el día del cobro a las 9:00 am.':'📅 Quedó agendado en BrokIA. Activa las notificaciones en tu Perfil para recibir el aviso.'}
 // Al cerrar (o desde Comisiones) elige cuándo cobra: 5 días, 1 semana, 15 días o fecha manual.
 function elegirFechaCobro(prop,c,alTerminar){
 const corta=f=>new Date(f+'T12:00').toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'});
 const manual=el('input',{type:'date',value:c.fechaCobroEsperada||fechaMas(day(),7),min:day()});
-const elegir=fecha=>{if(!fecha||fecha<day())return alert('Elige la fecha en que cobras tu comisión (hoy o después).');agendarCobro(c,fecha);$('#d').close();alTerminar&&alTerminar(fecha)};
+const elegir=async fecha=>{if(!fecha||fecha<day())return alert('Elige la fecha en que cobras tu comisión (hoy o después).');agendarCobro(c,fecha);$('#d').close();const aviso=await asegurarAvisoCobro();alTerminar&&alTerminar(fecha,aviso)};
 const opcion=(txt,n)=>btn(txt+' · '+corta(fechaMas(day(),n)),()=>elegir(fechaMas(day(),n)),n===7?'pri':'');
 $('#d').replaceChildren(el('h3',{textContent:'¿Cuándo cobras tu comisión? 💰'}),
-el('p',{className:'mini',textContent:(prop?.nombre?prop.nombre+' · ':'')+'Comisión por cobrar: '+money(c.monto||0)+'. Se agenda en tu agenda como pendiente ese día y BrokIA te avisa.'+(num(c.monto)?'':' Edítala en Comisiones para poner el monto.')}),
+el('p',{className:'mini',textContent:(prop?.nombre?prop.nombre+' · ':'')+'Comisión por cobrar: '+money(c.monto||0)+'. Se agenda en la Agenda de BrokIA y te manda notificación 1 día antes y el día del cobro a las 9:00 am.'+(num(c.monto)?'':' Edítala en Comisiones para poner el monto.')}),
 el('div',{className:'acts',style:'display:grid'},opcion('En 5 días',5),opcion('En 1 semana',7),opcion('En 15 días',15)),
 el('label',{},'O elige la fecha exacta',manual),
 el('div',{className:'acts'},btn('📅 Agendar esta fecha',()=>elegir(manual.value),'pri'),btn('Sin fecha por ahora',()=>{$('#d').close();alTerminar&&alTerminar(null)})));
 $('#d').showModal()}
 function marcarCerrada(prop){prop.estado=prop.operacion==='Renta'?'Rentada':'Vendida';prop.actualizadoEn=day();const c=asegurarComision(prop);save();
-elegirFechaCobro(prop,c,fecha=>{view='comisiones';comFiltro='Por cobrar';q='';render();
-alert('Propiedad marcada como '+prop.estado.toLowerCase()+' ✓\nComisión por cobrar: '+money(c?.monto||0)+(fecha?'\n📅 Cobro agendado en tu agenda: '+fechaBonita(fecha):'\nPuedes agendar el cobro desde Comisiones.')+(c&&!num(c.monto)?'\nEdítala en Comisiones para poner el monto.':''))})}
+elegirFechaCobro(prop,c,(fecha,aviso)=>{view='comisiones';comFiltro='Por cobrar';q='';render();
+alert('Propiedad marcada como '+prop.estado.toLowerCase()+' ✓\nComisión por cobrar: '+money(c?.monto||0)+(fecha?'\n📅 Cobro agendado en tu agenda: '+fechaBonita(fecha)+(aviso?'\n'+aviso:''):'\nPuedes agendar el cobro desde Comisiones.')+(c&&!num(c.monto)?'\nEdítala en Comisiones para poner el monto.':''))})}
 function comisionesView(){ensurePrefs();const por=db.comisiones.filter(c=>c.estado!=='Cobrada'),cob=db.comisiones.filter(c=>c.estado==='Cobrada');
 const tabs=el('div',{className:'repTabs'},btn('⏳ Por cobrar ('+por.length+')',()=>{comFiltro='Por cobrar';render()}),btn('✅ Cobradas ('+cob.length+')',()=>{comFiltro='Cobrada';render()}),btn('Todas',()=>{comFiltro='Todas';render()}));
 [...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(comFiltro===['Por cobrar','Cobrada','Todas'][i])));
@@ -268,7 +274,7 @@ const resumen=el('div',{className:'repResumen'},el('div',{className:'miniCard'},
 const tarjetas=rows.length?rows.map(c=>{const base=card('comisiones',c);const acts=base.querySelector('.acts');
 acts.prepend(c.estado==='Cobrada'?btn('↩ Volver a por cobrar',()=>{c.estado='Por cobrar';c.fechaCobro='';sincronizarTareaCobro(c);save();render()}):btn('✅ Marcar cobrada',()=>{c.estado='Cobrada';c.fechaCobro=day();sincronizarTareaCobro(c);save();render()},'pri'),
 c.estado==='Cobrada'?'':btn(c.fechaCobroEsperada?'📅 Cambiar fecha de cobro':'📅 Agendar cobro',()=>elegirFechaCobro(byId('propiedades',c.prop),c,()=>render())));return base}):[el('div',{className:'card'},comFiltro==='Cobrada'?'Aún no marcas comisiones como cobradas.':'No tienes comisiones por cobrar. Al marcar una propiedad como vendida o rentada, su comisión aparece aquí.')];
-return[el('h3',{textContent:'Comisiones'}),el('p',{className:'mini',textContent:'Al marcar una propiedad vendida o rentada, su comisión queda pendiente por cobrar y agendas el día de cobro (5 días, 1 semana, 15 días o fecha exacta). Tú la marcas cobrada cuando te paguen.'}),resumen,tabs,el('div',{className:'acts'},btn('＋ Agregar comisión',()=>form('comisiones',{}),'pri')),...tarjetas]}
+return[el('h3',{textContent:'Comisiones'}),el('p',{className:'mini',textContent:'Al marcar una propiedad vendida o rentada, su comisión queda pendiente por cobrar y agendas el día de cobro (5 días, 1 semana, 15 días o fecha exacta). Tú la marcas cobrada cuando te paguen. BrokIA te manda notificación 1 día antes y el día del cobro a las 9:00 am.'}),resumen,tabs,el('div',{className:'acts'},btn('＋ Agregar comisión',()=>form('comisiones',{}),'pri')),...tarjetas]}
 function wa(c,text,label='WhatsApp'){if(!c)return '';let t=(c.tel||'').replace(/\D/g,'');
 if(t.length===10)t='52'+t;else if(t.length===13&&t.startsWith('521'))t='52'+t.slice(3);
 if(!/^52\d{10}$/.test(t))return btn(label,()=>alert('Este contacto no tiene un WhatsApp válido de 10 dígitos. Edítalo en Contactos para enviarle el mensaje.'));
@@ -352,8 +358,10 @@ if(n.inicio&&n.vence&&n.vence<n.inicio)return alert('La fecha de fin no puede se
 if(k==='pagos'&&db.pagos.some(x=>x.id!==n.id&&x.renta===n.renta&&x.mes===n.mes))return alert('Ya existe una cobranza de esa renta para ese mes. Edita ese registro en Cobranza para no duplicarlo.');
 const i=db[k].findIndex(x=>x.id===n.id);if(i<0){n.creadoEn=day();db[k].push(n)}else{n.creadoEn=db[k][i].creadoEn||n.creadoEn||'';if(!n.creadoEn)delete n.creadoEn;db[k][i]=n}n.actualizadoEn=day();const recienCerrada=k==='propiedades'&&!['Vendida','Rentada'].includes(r.estado)&&['Vendida','Rentada'].includes(n.estado);
 const comCierre=k==='propiedades'?asegurarComision(n):null;
+const fechaCobroNueva=(k==='comisiones'&&n.estado!=='Cobrada'&&n.fechaCobroEsperada&&n.fechaCobroEsperada>=day()&&n.fechaCobroEsperada!==r.fechaCobroEsperada)||(k==='tareas'&&n.comision&&n.fecha&&n.fecha>=day()&&n.fecha!==r.fecha);
 if(k==='comisiones'){if(n.estado==='Cobrada'&&!n.fechaCobro)n.fechaCobro=day();sincronizarTareaCobro(n)}
-save();$('#d').close();render();
+if(k==='tareas'&&n.comision){const c=byId('comisiones',n.comision);if(c){c.fechaCobroEsperada=n.fecha||'';c.actualizadoEn=day();sincronizarTareaCobro(c)}}
+save();$('#d').close();render();if(fechaCobroNueva)asegurarAvisoCobro().then(aviso=>alert(aviso));
 if(recienCerrada&&comCierre)elegirFechaCobro(n,comCierre,()=>render());if(k==='pagos'){clearTimeout(syncTimer);pushCloud()}}},
 el('h3',{textContent:S[k][0]}),...fields,imgUI,el('div',{className:'acts'},el('button',{className:'pri',textContent:'Guardar'}),el('button',{type:'button',textContent:'Cancelar',onclick:()=>$('#d').close()})));
 $('#d').replaceChildren(fm);$('#d').showModal()}
@@ -362,7 +370,7 @@ function del(k,r){
 const ligados=Object.keys(S).flatMap(s=>(db[s]||[]).filter(x=>!(s===k&&x.id===r.id)&&[x.cliente,x.prop,x.renta].includes(r.id)).map(()=>S[s][0]));
 if(ligados.length){const donde=[...new Set(ligados)].join(', ');return alert('No se puede borrar «'+tituloRegistro(k,r)+'» porque tiene '+ligados.length+' registro'+(ligados.length===1?'':'s')+' ligado'+(ligados.length===1?'':'s')+' en '+donde+'. Bórralos primero o cambia su estado.')}
 if(!confirm('¿Borrar «'+tituloRegistro(k,r)+'» de '+S[k][0]+'?\n\nSe elimina de tu cuenta y de tu respaldo en la nube. Esta acción no se puede deshacer.'))return;
-const antes=db[k].length;db[k]=db[k].filter(x=>x.id!==r.id);if(k==='comisiones')db.tareas=db.tareas.filter(x=>x.comision!==r.id);
+const antes=db[k].length;db[k]=db[k].filter(x=>x.id!==r.id);if(k==='comisiones')db.tareas=db.tareas.filter(x=>x.comision!==r.id);if(k==='tareas'&&r.comision){const c=byId('comisiones',r.comision);if(c){c.fechaCobroEsperada='';c.actualizadoEn=day()}}
 if(db[k].length===antes)return alert('Ese registro ya no existe.');
 save();render();clearTimeout(syncTimer);pushCloud()}
 function renew(r){const next=d=>{if(!d)return '';const x=new Date(d+'T12:00');x.setFullYear(x.getFullYear()+1);return x.toLocaleDateString('sv')};
@@ -557,7 +565,7 @@ function icsEv(list){if(!list.length)return alert('No hay citas próximas.');con
 function eventosDia(d){
 const ev=[];
 db.visitas.filter(r=>r.fecha===d&&r.estado!=='Cancelada').forEach(r=>ev.push({k:'visitas',r,fecha:d,hora:r.hora||'',id:'visita-'+r.id,titulo:'Visita: '+rname(r)}));
-db.tareas.filter(r=>r.fecha===d&&r.estado!=='Hecho').forEach(r=>ev.push({k:'tareas',r,fecha:d,hora:r.hora||'',id:'pendiente-'+r.id,titulo:'Pendiente: '+(r.desc||'')}));
+db.tareas.filter(r=>r.fecha===d&&r.estado!=='Hecho').forEach(r=>ev.push({k:'tareas',r,fecha:d,hora:r.hora||'',id:'pendiente-'+r.id,titulo:r.comision?(r.desc||'💰 Cobrar comisión'):'Pendiente: '+(r.desc||'')}));
 db.rentas.filter(r=>r.vence===d&&r.estado==='Vigente').forEach(r=>ev.push({k:'rentas',r,fecha:d,hora:'',id:'renta-'+r.id,titulo:'Vence contrato: '+rname(r)}));
 db.ofertas.filter(r=>r.vence===d&&!['Cerrada','Rechazada'].includes(r.estado)).forEach(r=>ev.push({k:'ofertas',r,fecha:d,hora:'',id:'oferta-'+r.id,titulo:'Vence apartado: '+rname(r)}));
 db.contactos.forEach(r=>{const i=cumpleInfo(r.nacimiento,d);if(i&&i.fecha===d)ev.push({k:'contactos',r,fecha:d,hora:'',id:'cumple-'+r.id+'-'+d,titulo:'🎂 Cumpleaños: '+(r.nombre||'')+' (cumple '+i.edad+' años)'})});
@@ -565,7 +573,7 @@ return ev.sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99'))}
 function eventosProximos(){
 const ev=[];
 db.visitas.filter(r=>r.estado!=='Cancelada'&&r.fecha>=day()).forEach(r=>ev.push({fecha:r.fecha,hora:r.hora||'',id:'visita-'+r.id,titulo:'Visita: '+rname(r)}));
-db.tareas.filter(r=>r.estado!=='Hecho'&&r.fecha>=day()).forEach(r=>ev.push({fecha:r.fecha,hora:r.hora||'',id:'pendiente-'+r.id,titulo:'Pendiente: '+(r.desc||'')}));
+db.tareas.filter(r=>r.estado!=='Hecho'&&r.fecha>=day()).forEach(r=>ev.push({fecha:r.fecha,hora:r.hora||'',id:'pendiente-'+r.id,titulo:r.comision?(r.desc||'💰 Cobrar comisión'):'Pendiente: '+(r.desc||'')}));
 db.rentas.filter(r=>r.estado==='Vigente'&&r.vence>=day()).forEach(r=>ev.push({fecha:r.vence,hora:'',id:'renta-'+r.id,titulo:'Vence contrato: '+rname(r)}));
 db.ofertas.filter(r=>!['Cerrada','Rechazada'].includes(r.estado)&&r.vence>=day()).forEach(r=>ev.push({fecha:r.vence,hora:'',id:'oferta-'+r.id,titulo:'Vence apartado: '+rname(r)}));
 db.contactos.forEach(r=>{const i=cumpleInfo(r.nacimiento);if(i&&i.dias<=60)ev.push({fecha:i.fecha,hora:'',id:'cumple-'+r.id+'-'+i.fecha,titulo:'🎂 Cumpleaños: '+(r.nombre||'')+' (cumple '+i.edad+' años)'})});
@@ -615,28 +623,33 @@ async function activarNotificaciones(){
  if(!await pedirPermisoNotif())return false;
  ensurePrefs();db.prefs.notificaciones={...notifPrefs(),activas:true};
  save();programarRecordatorios(true);
- await mostrarAviso('🔔 Recordatorios activados','Te avisaré 1 día antes y 1 hora antes de tus citas, según tus preferencias.','brokia-activadas','perfil');
+ await mostrarAviso('🔔 Recordatorios activados','Te avisaré de tus citas según tus preferencias, y de tu comisión 1 día antes y el día del cobro a las 9:00 am.','brokia-activadas','perfil');
  return true}
 async function mostrarAviso(titulo,cuerpo,tag,viewDestino='agenda'){
  if(!notifSoportadas()||Notification.permission!=='granted')return false;
  const opts={body:cuerpo,icon:'icono-192.png',badge:'icono-64.png',tag:tag||'brokia',renotify:true,data:{url:location.pathname+'?vista='+viewDestino}};
  try{const reg=await navigator.serviceWorker.ready;await reg.showNotification(titulo,opts);return true}
  catch{try{new Notification(titulo,opts);return true}catch{return false}}}
-// Eventos recordables: visitas, pendientes, cumpleaños y cobranza (día de pago).
+// Eventos recordables: visitas, pendientes, cumpleaños, cobranza y cobro de comisión.
 function eventosRecordables(){
  const ev=[],ahora=new Date(),limite=new Date(ahora.getTime()+45*864e5);
- const push=(id,fecha,hora,titulo,cuerpo,viewDestino,todoElDia=false)=>{if(!fecha)return;const cuando=new Date(fecha+'T'+(hora||'09:00')+':00');const expira=(hora&&!todoElDia)?cuando:new Date(fecha+'T23:59:59');if(isNaN(cuando)||expira<ahora||cuando>limite)return;ev.push({id,cuando,expira,titulo,cuerpo,viewDestino})};
+ const push=(id,fecha,hora,titulo,cuerpo,viewDestino,todoElDia=false,esComision=false)=>{if(!fecha)return;const cuando=new Date(fecha+'T'+(hora||'09:00')+':00');const expira=(hora&&!todoElDia)?cuando:new Date(fecha+'T23:59:59');if(isNaN(cuando)||expira<ahora||cuando>limite)return;ev.push({id,cuando,expira,titulo,cuerpo,viewDestino,esComision})};
  (db.visitas||[]).filter(r=>r.estado==='Agendada').forEach(r=>push('visita-'+r.id,r.fecha,r.hora,'👁 Visita: '+rname(r).replace(/^ \/ | \/ $/g,''),'El '+fechaBonita(r.fecha)+(r.hora?' a las '+horaBonita(r.hora):'')+'. ¿Ya confirmaste por WhatsApp?','agenda'));
- (db.tareas||[]).filter(r=>r.estado!=='Hecho').forEach(r=>push('pendiente-'+r.id,r.fecha,r.hora,'✓ Pendiente: '+(r.desc||''),'El '+fechaBonita(r.fecha)+(r.hora?' a las '+horaBonita(r.hora):'')+(r.notas?' · '+r.notas.trim():'')+'.','agenda'));
+ (db.tareas||[]).filter(r=>r.estado!=='Hecho'&&!r.comision).forEach(r=>push('pendiente-'+r.id,r.fecha,r.hora,'✓ Pendiente: '+(r.desc||''),'El '+fechaBonita(r.fecha)+(r.hora?' a las '+horaBonita(r.hora):'')+(r.notas?' · '+r.notas.trim():'')+'.','agenda'));
  (db.contactos||[]).forEach(r=>{const i=cumpleInfo(r.nacimiento);if(i)push('cumple-'+r.id+'-'+i.fecha,i.fecha,'09:00','🎂 Cumpleaños: '+(r.nombre||''),'Cumple '+i.edad+' años el '+fechaBonita(i.fecha)+'. Felicítala por WhatsApp.','contactos')});
  (db.rentas||[]).filter(r=>r.estado==='Vigente'&&r.dia).forEach(r=>{
    for(let k=0;k<2;k++){const base=new Date(ahora.getFullYear(),ahora.getMonth()+k,1);const ultimo=new Date(base.getFullYear(),base.getMonth()+1,0).getDate();const fecha=base.getFullYear()+'-'+String(base.getMonth()+1).padStart(2,'0')+'-'+String(Math.min(Number(r.dia)||1,ultimo)).padStart(2,'0');
    const mes=fecha.slice(0,7);if((db.pagos||[]).some(p=>p.renta===r.id&&p.mes===mes))continue;
    push('cobranza-'+r.id+'-'+mes,fecha,'09:00','💳 Cobranza: '+rname(r).replace(/^ \/ | \/ $/g,''),'Día de pago el '+fechaBonita(fecha)+' · '+money(r.monto)+'. Registra el pago en Cobranza.','pagos')}});
+ (db.comisiones||[]).filter(c=>c.estado!=='Cobrada'&&c.fechaCobroEsperada).forEach(c=>{const prop=byId('propiedades',c.prop);
+ push('comision-'+c.id+'-'+c.fechaCobroEsperada,c.fechaCobroEsperada,'09:00','💰 Cobrar comisión'+(prop?.nombre?': '+prop.nombre:''),'Cobras '+(num(c.monto)?money(c.monto)+' ':'')+'el '+fechaBonita(c.fechaCobroEsperada)+'. Márcala cobrada en Comisiones cuando te paguen.','comisiones',true,true)});
  return ev.sort((a,b)=>a.cuando-b.cuando)}
 function recordatoriosPendientes(){
- const p=notifPrefs(),lista=[];
+ const p=notifPrefs(),lista=[],inicioHoy=new Date();inicioHoy.setHours(0,0,0,0);
  eventosRecordables().forEach(e=>{
+  if(e.esComision){const diaAntes=new Date(e.cuando.getTime()-864e5);
+   if(diaAntes>=inicioHoy)lista.push({...e,aviso:diaAntes,cuandoTxt:'mañana',tag:e.id+'-1d'});
+   lista.push({...e,aviso:e.cuando,cuandoTxt:'hoy',tag:e.id+'-dia'});return}
   if(p.unDiaAntes)lista.push({...e,aviso:new Date(e.cuando.getTime()-864e5),cuandoTxt:'mañana',tag:e.id+'-1d'});
   if(p.unaHoraAntes)lista.push({...e,aviso:new Date(e.cuando.getTime()-36e5),cuandoTxt:'en 1 hora',tag:e.id+'-1h'})});
  return lista.sort((a,b)=>a.aviso-b.aviso)}
@@ -666,7 +679,7 @@ function invitarNotificaciones(){
  const t=+localStorage.getItem(NOTIF_RECHAZO)||0;if(Date.now()-t<14*864e5)return;
  const d=$('#dlgNotif');if(!d||d.open||document.querySelector('dialog[open]')){setTimeout(invitarNotificaciones,4000);return}
  const iosSinInstalar=esIOS()&&!brokiaInstalada();
- $('#notifTexto').textContent=iosSinInstalar?'En iPhone, los recordatorios funcionan con BrokIA en tu pantalla de inicio. Agrégala, ábrela desde ahí y activa las notificaciones en tu Perfil.':'BrokIA te avisa 1 día antes y 1 hora antes de tus visitas, pendientes, cumpleaños y cobranza.';
+ $('#notifTexto').textContent=iosSinInstalar?'En iPhone, los recordatorios funcionan con BrokIA en tu pantalla de inicio. Agrégala, ábrela desde ahí y activa las notificaciones en tu Perfil.':'BrokIA te avisa de tus visitas, pendientes, cumpleaños y cobranza, y de tu comisión 1 día antes y el día del cobro.';
  $('#notifActivar').textContent=iosSinInstalar?'Agregar a mi inicio':'Activar notificaciones';
  d.showModal()}
 $('#notifAhoraNo')?.addEventListener('click',()=>cerrarInvitacionNotif(true));
@@ -687,7 +700,7 @@ function notifCard(){
    if(notifPermiso()!=='granted'){if(!await activarNotificaciones()){estado.textContent=notifEstadoTxt();return}render();return}
    await mostrarAviso('🔔 BrokIA','Así se verán tus recordatorios de citas.','brokia-prueba','agenda')});
  return el('div',{className:'card notifCard'},el('b',{textContent:'🔔 Recordatorios de citas'}),
- el('p',{className:'mini',textContent:'Avisos de visitas, pendientes, cumpleaños y cobranza en este dispositivo.'}),
+ el('p',{className:'mini',textContent:'Avisos de visitas, pendientes, cumpleaños y cobranza en este dispositivo. 💰 Comisiones: 1 día antes y el día del cobro a las 9:00 am.'}),
  el('label',{className:'switch'},toggle,el('span',{textContent:'Activar notificaciones'})),
  chk('Avisarme 1 día antes','unDiaAntes'),chk('Avisarme 1 hora antes','unaHoraAntes'),
  estado,
@@ -1014,7 +1027,7 @@ $('#nav').replaceChildren(...['inicio','contactos','propiedades','visitas','ofer
 $('#m').replaceChildren(...(view==='inicio'?home():view==='agenda'?agenda():view==='reportes'?reportesView():view==='comisiones'?comisionesView():view==='perfil'?perfilView():list(view)))}
 $('#salirBtn').addEventListener('click',async()=>{const uid=sessionUser?.id;try{await pushCloud()}catch{}if(sb)await sb.auth.signOut();if(uid)try{localStorage.removeItem(cacheKey(uid))}catch{}clearTimeout(syncTimer);db=empty();localUpdatedAt=null;syncedAt=null;miResena=null;view='inicio';setSync('');render()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&sessionUser)pushCloud();if(document.visibilityState==='visible'&&sessionUser)programarRecordatorios(true)});
-{const v=new URLSearchParams(location.search).get('vista');if(['agenda','contactos','pagos','perfil'].includes(v))view=v}
+{const v=new URLSearchParams(location.search).get('vista');if(['agenda','contactos','pagos','perfil','comisiones'].includes(v))view=v}
 render();
 (async()=>{
 if(!sb){authChecked=true;render();return}
