@@ -158,7 +158,7 @@ ofertas:['Ofertas',[P,C,['monto','Monto ofrecido ($)','number'],['comision','Mi 
 rentas:['Rentas',[P,['cliente','Inquilino','cli'],['monto','Renta mensual ($)','number'],['dia','Día de pago (1 a 31)','number'],['inicio','Inicio','date'],['vence','Fin del contrato','date'],['estado','Estado',['Vigente','Renovada','Terminada']]]],
 pagos:['Cobranza',[['renta','Renta','renta'],['mes','Mes pagado','month'],['monto','Monto ($)','number'],['fecha','Fecha de pago','date']]],
 tareas:['Pendientes',[C,['desc','Pendiente'],['fecha','Fecha','date'],['hora','Hora','time'],['notas','Notas / ubicación','area'],['estado','Estado',['Por hacer','Hecho']]]],
-comisiones:['Comisiones',[P,['cliente','Contacto (opcional)','cli'],['tipo','Cierre',['Venta','Renta']],['monto','Comisión ($)','number'],['estado','Estado',['Por cobrar','Cobrada']],['fechaCierre','Fecha de cierre','date'],['fechaCobro','Fecha de cobro','date'],['notas','Notas','area']]],
+comisiones:['Comisiones',[P,['cliente','Contacto (opcional)','cli'],['tipo','Cierre',['Venta','Renta']],['monto','Comisión ($)','number'],['estado','Estado',['Por cobrar','Cobrada']],['fechaCierre','Fecha de cierre','date'],['fechaCobroEsperada','Cobras el (agenda)','date'],['fechaCobro','Fecha en que cobraste','date'],['notas','Notas','area']]],
 gastos:['Gastos',[['categoria','Categoría',GASTO_CATS],['desc','Concepto'],['monto','Monto ($)','number'],['fecha','Fecha','date']]]};
 const REF={cli:'contactos',prop:'propiedades',renta:'rentas'},MONEY=['precio','presupuesto','monto','comision'];
 const byId=(k,id)=>db[k].find(x=>x.id===id);
@@ -232,17 +232,43 @@ const cli=id=>byId('contactos',id);
 // Al marcar vendida/rentada se crea la comisión pendiente por cobrar (sin duplicar).
 function asegurarComision(prop){ensurePrefs();if(!['Vendida','Rentada'].includes(prop.estado))return null;
 let c=db.comisiones.find(x=>x.prop===prop.id);const monto=comisionProp(prop)?.monto||0;
-if(!c){c={id:nuevoId(),prop:prop.id,cliente:prop.cliente||'',tipo:prop.estado==='Rentada'?'Renta':'Venta',monto,estado:'Por cobrar',fechaCierre:day(),fechaCobro:'',notas:'',creadoEn:day()};db.comisiones.push(c)}
+if(!c){c={id:nuevoId(),prop:prop.id,cliente:prop.cliente||'',tipo:prop.estado==='Rentada'?'Renta':'Venta',monto,estado:'Por cobrar',fechaCierre:day(),fechaCobroEsperada:'',fechaCobro:'',notas:'',creadoEn:day()};db.comisiones.push(c)}
 return c}
-function marcarCerrada(prop){prop.estado=prop.operacion==='Renta'?'Rentada':'Vendida';prop.actualizadoEn=day();const c=asegurarComision(prop);save();view='comisiones';comFiltro='Por cobrar';q='';render();alert('Propiedad marcada como '+prop.estado.toLowerCase()+' ✓\nComisión por cobrar: '+money(c?.monto||0)+(c&&!num(c.monto)?'\nEdítala en Comisiones para poner el monto.':''))}
+const fechaMas=(base,n)=>{const x=new Date((base||day())+'T12:00');x.setDate(x.getDate()+n);return x.toLocaleDateString('sv')};
+// El cobro agendado vive como pendiente ligado a la comisión: sale en Agenda,
+// en Pendientes y en los recordatorios, y al cambiar la fecha se mueve, no se duplica.
+function sincronizarTareaCobro(c){ensurePrefs();let t=db.tareas.find(x=>x.comision===c.id);const prop=byId('propiedades',c.prop);
+if(!c.fechaCobroEsperada){if(t)db.tareas=db.tareas.filter(x=>x!==t);return null}
+const desc='💰 Cobrar comisión'+(prop?.nombre?': '+prop.nombre:'')+(num(c.monto)?' · '+money(c.monto):'');
+const notas='Comisión de '+(c.tipo==='Renta'?'renta':'venta')+' por cobrar. Márcala cobrada en Comisiones cuando te paguen.';
+if(!t){t={id:nuevoId(),comision:c.id,prop:c.prop||'',cliente:c.cliente||prop?.cliente||'',desc,fecha:c.fechaCobroEsperada,hora:'09:00',notas,estado:c.estado==='Cobrada'?'Hecho':'Por hacer',creadoEn:day()};db.tareas.push(t)}
+else Object.assign(t,{prop:c.prop||t.prop||'',cliente:c.cliente||t.cliente||'',desc,fecha:c.fechaCobroEsperada,hora:t.hora||'09:00',notas,estado:c.estado==='Cobrada'?'Hecho':'Por hacer',actualizadoEn:day()});
+return t}
+function agendarCobro(c,fecha){c.fechaCobroEsperada=fecha;c.actualizadoEn=day();sincronizarTareaCobro(c);save()}
+// Al cerrar (o desde Comisiones) elige cuándo cobra: 5 días, 1 semana, 15 días o fecha manual.
+function elegirFechaCobro(prop,c,alTerminar){
+const corta=f=>new Date(f+'T12:00').toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'});
+const manual=el('input',{type:'date',value:c.fechaCobroEsperada||fechaMas(day(),7),min:day()});
+const elegir=fecha=>{if(!fecha||fecha<day())return alert('Elige la fecha en que cobras tu comisión (hoy o después).');agendarCobro(c,fecha);$('#d').close();alTerminar&&alTerminar(fecha)};
+const opcion=(txt,n)=>btn(txt+' · '+corta(fechaMas(day(),n)),()=>elegir(fechaMas(day(),n)),n===7?'pri':'');
+$('#d').replaceChildren(el('h3',{textContent:'¿Cuándo cobras tu comisión? 💰'}),
+el('p',{className:'mini',textContent:(prop?.nombre?prop.nombre+' · ':'')+'Comisión por cobrar: '+money(c.monto||0)+'. Se agenda en tu agenda como pendiente ese día y BrokIA te avisa.'+(num(c.monto)?'':' Edítala en Comisiones para poner el monto.')}),
+el('div',{className:'acts',style:'display:grid'},opcion('En 5 días',5),opcion('En 1 semana',7),opcion('En 15 días',15)),
+el('label',{},'O elige la fecha exacta',manual),
+el('div',{className:'acts'},btn('📅 Agendar esta fecha',()=>elegir(manual.value),'pri'),btn('Sin fecha por ahora',()=>{$('#d').close();alTerminar&&alTerminar(null)})));
+$('#d').showModal()}
+function marcarCerrada(prop){prop.estado=prop.operacion==='Renta'?'Rentada':'Vendida';prop.actualizadoEn=day();const c=asegurarComision(prop);save();
+elegirFechaCobro(prop,c,fecha=>{view='comisiones';comFiltro='Por cobrar';q='';render();
+alert('Propiedad marcada como '+prop.estado.toLowerCase()+' ✓\nComisión por cobrar: '+money(c?.monto||0)+(fecha?'\n📅 Cobro agendado en tu agenda: '+fechaBonita(fecha):'\nPuedes agendar el cobro desde Comisiones.')+(c&&!num(c.monto)?'\nEdítala en Comisiones para poner el monto.':''))})}
 function comisionesView(){ensurePrefs();const por=db.comisiones.filter(c=>c.estado!=='Cobrada'),cob=db.comisiones.filter(c=>c.estado==='Cobrada');
 const tabs=el('div',{className:'repTabs'},btn('⏳ Por cobrar ('+por.length+')',()=>{comFiltro='Por cobrar';render()}),btn('✅ Cobradas ('+cob.length+')',()=>{comFiltro='Cobrada';render()}),btn('Todas',()=>{comFiltro='Todas';render()}));
 [...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(comFiltro===['Por cobrar','Cobrada','Todas'][i])));
 const rows=(comFiltro==='Todas'?db.comisiones:db.comisiones.filter(c=>c.estado===comFiltro)).slice().sort((a,b)=>(b.fechaCierre||'').localeCompare(a.fechaCierre||''));
 const resumen=el('div',{className:'repResumen'},el('div',{className:'miniCard'},'⏳ Por cobrar',el('b',{textContent:money(sum(por,'monto'))}),por.length+(por.length===1?' comisión':' comisiones')),el('div',{className:'miniCard'},'✅ Cobradas',el('b',{textContent:money(sum(cob,'monto'))}),cob.length+(cob.length===1?' comisión':' comisiones')),el('div',{className:'miniCard'},'Cobrado este mes',el('b',{textContent:money(sum(cob.filter(c=>(c.fechaCobro||'').startsWith(day().slice(0,7))),'monto'))})));
 const tarjetas=rows.length?rows.map(c=>{const base=card('comisiones',c);const acts=base.querySelector('.acts');
-acts.prepend(c.estado==='Cobrada'?btn('↩ Volver a por cobrar',()=>{c.estado='Por cobrar';c.fechaCobro='';save();render()}):btn('✅ Marcar cobrada',()=>{c.estado='Cobrada';c.fechaCobro=day();save();render()},'pri'));return base}):[el('div',{className:'card'},comFiltro==='Cobrada'?'Aún no marcas comisiones como cobradas.':'No tienes comisiones por cobrar. Al marcar una propiedad como vendida o rentada, su comisión aparece aquí.')];
-return[el('h3',{textContent:'Comisiones'}),el('p',{className:'mini',textContent:'Al marcar una propiedad vendida o rentada, su comisión queda pendiente por cobrar. Tú la marcas cobrada cuando te paguen.'}),resumen,tabs,el('div',{className:'acts'},btn('＋ Agregar comisión',()=>form('comisiones',{}),'pri')),...tarjetas]}
+acts.prepend(c.estado==='Cobrada'?btn('↩ Volver a por cobrar',()=>{c.estado='Por cobrar';c.fechaCobro='';sincronizarTareaCobro(c);save();render()}):btn('✅ Marcar cobrada',()=>{c.estado='Cobrada';c.fechaCobro=day();sincronizarTareaCobro(c);save();render()},'pri'),
+c.estado==='Cobrada'?'':btn(c.fechaCobroEsperada?'📅 Cambiar fecha de cobro':'📅 Agendar cobro',()=>elegirFechaCobro(byId('propiedades',c.prop),c,()=>render())));return base}):[el('div',{className:'card'},comFiltro==='Cobrada'?'Aún no marcas comisiones como cobradas.':'No tienes comisiones por cobrar. Al marcar una propiedad como vendida o rentada, su comisión aparece aquí.')];
+return[el('h3',{textContent:'Comisiones'}),el('p',{className:'mini',textContent:'Al marcar una propiedad vendida o rentada, su comisión queda pendiente por cobrar y agendas el día de cobro (5 días, 1 semana, 15 días o fecha exacta). Tú la marcas cobrada cuando te paguen.'}),resumen,tabs,el('div',{className:'acts'},btn('＋ Agregar comisión',()=>form('comisiones',{}),'pri')),...tarjetas]}
 function wa(c,text,label='WhatsApp'){if(!c)return '';let t=(c.tel||'').replace(/\D/g,'');
 if(t.length===10)t='52'+t;else if(t.length===13&&t.startsWith('521'))t='52'+t.slice(3);
 if(!/^52\d{10}$/.test(t))return btn(label,()=>alert('Este contacto no tiene un WhatsApp válido de 10 dígitos. Edítalo en Contactos para enviarle el mensaje.'));
@@ -324,7 +350,11 @@ for(const [f,label,type] of S[k][1]){const v=n[f];if(inputs[f].required&&!v)retu
 if(n.nacimiento&&n.nacimiento>day())return alert('La fecha de nacimiento no puede ser futura.');
 if(n.inicio&&n.vence&&n.vence<n.inicio)return alert('La fecha de fin no puede ser anterior al inicio.');
 if(k==='pagos'&&db.pagos.some(x=>x.id!==n.id&&x.renta===n.renta&&x.mes===n.mes))return alert('Ya existe una cobranza de esa renta para ese mes. Edita ese registro en Cobranza para no duplicarlo.');
-const i=db[k].findIndex(x=>x.id===n.id);if(i<0){n.creadoEn=day();db[k].push(n)}else{n.creadoEn=db[k][i].creadoEn||n.creadoEn||'';if(!n.creadoEn)delete n.creadoEn;db[k][i]=n}n.actualizadoEn=day();if(k==='propiedades')asegurarComision(n);save();$('#d').close();render();if(k==='pagos'){clearTimeout(syncTimer);pushCloud()}}},
+const i=db[k].findIndex(x=>x.id===n.id);if(i<0){n.creadoEn=day();db[k].push(n)}else{n.creadoEn=db[k][i].creadoEn||n.creadoEn||'';if(!n.creadoEn)delete n.creadoEn;db[k][i]=n}n.actualizadoEn=day();const recienCerrada=k==='propiedades'&&!['Vendida','Rentada'].includes(r.estado)&&['Vendida','Rentada'].includes(n.estado);
+const comCierre=k==='propiedades'?asegurarComision(n):null;
+if(k==='comisiones'){if(n.estado==='Cobrada'&&!n.fechaCobro)n.fechaCobro=day();sincronizarTareaCobro(n)}
+save();$('#d').close();render();
+if(recienCerrada&&comCierre)elegirFechaCobro(n,comCierre,()=>render());if(k==='pagos'){clearTimeout(syncTimer);pushCloud()}}},
 el('h3',{textContent:S[k][0]}),...fields,imgUI,el('div',{className:'acts'},el('button',{className:'pri',textContent:'Guardar'}),el('button',{type:'button',textContent:'Cancelar',onclick:()=>$('#d').close()})));
 $('#d').replaceChildren(fm);$('#d').showModal()}
 function tituloRegistro(k,r){if(k==='contactos'||k==='propiedades')return r.nombre||'este registro';if(k==='pagos'){const t=rname(byId('rentas',r.renta)).replace(/^ \/ | \/ $/g,'');return (t||'Cobranza')+(r.mes?' · '+r.mes:'')+(r.monto?' · '+money(r.monto):'')}if(r.prop)return rname(r).replace(/^ \/ | \/ $/g,'')||'este registro';return r.desc||'este registro'}
@@ -332,7 +362,7 @@ function del(k,r){
 const ligados=Object.keys(S).flatMap(s=>(db[s]||[]).filter(x=>!(s===k&&x.id===r.id)&&[x.cliente,x.prop,x.renta].includes(r.id)).map(()=>S[s][0]));
 if(ligados.length){const donde=[...new Set(ligados)].join(', ');return alert('No se puede borrar «'+tituloRegistro(k,r)+'» porque tiene '+ligados.length+' registro'+(ligados.length===1?'':'s')+' ligado'+(ligados.length===1?'':'s')+' en '+donde+'. Bórralos primero o cambia su estado.')}
 if(!confirm('¿Borrar «'+tituloRegistro(k,r)+'» de '+S[k][0]+'?\n\nSe elimina de tu cuenta y de tu respaldo en la nube. Esta acción no se puede deshacer.'))return;
-const antes=db[k].length;db[k]=db[k].filter(x=>x.id!==r.id);
+const antes=db[k].length;db[k]=db[k].filter(x=>x.id!==r.id);if(k==='comisiones')db.tareas=db.tareas.filter(x=>x.comision!==r.id);
 if(db[k].length===antes)return alert('Ese registro ya no existe.');
 save();render();clearTimeout(syncTimer);pushCloud()}
 function renew(r){const next=d=>{if(!d)return '';const x=new Date(d+'T12:00');x.setFullYear(x.getFullYear()+1);return x.toLocaleDateString('sv')};
